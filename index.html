@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Fechamento do bar Beijupirá</title>
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,wght@0,600;1,600&family=Inter:wght@400;600;700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#e3f0fa,#0b1722);--card:light-dark(#fff,#10263a);--field:light-dark(#f2f8fd,#16324a);--line:light-dark(#a9c8e0,#2c5475);--ink:light-dark(#0c2436,#eaf4fc);--soft:light-dark(#47657c,#9dbbd2);--blue:light-dark(#1b659f,#5aa9e2);--onblue:light-dark(#fff,#07192a);--bad:light-dark(#b3261e,#ff9c8f);--ok:light-dark(#0c6b5b,#5fd3bd)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+main{max-width:560px;margin:auto;padding:20px 16px 56px}
+h1,h2{font-family:Fraunces,Georgia,serif;line-height:1.1;margin:0;font-weight:600}h1{font-size:36px}h2{font-size:23px}
+button,input,select,textarea{font:inherit;color:inherit}
+button,.pick{min-height:48px;border-radius:12px;border:1px solid var(--line);background:none;font-weight:600;cursor:pointer;padding:10px 16px}
+button.main{background:var(--blue);border-color:var(--blue);color:var(--onblue)}button:disabled{opacity:.55}
+:focus-visible,.pick:focus-within{outline:3px solid var(--ok);outline-offset:2px}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main>
+<style>
+nav{display:grid;grid-template-columns:1fr 1fr;gap:6px;background:var(--card);border-radius:16px;padding:6px;margin-bottom:24px}
+nav button{border:0;color:var(--soft)}nav button[aria-pressed=true]{background:var(--blue);color:var(--onblue)}
+header p{margin:6px 0 0;color:var(--soft)}
+.bar{height:6px;border-radius:3px;background:var(--field);margin:14px 0 18px;overflow:hidden}.bar i{display:block;height:100%;background:var(--ok);transition:width .25s}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:20px;margin-bottom:16px}
+.card label,.lab{display:block;font-weight:600;font-size:15px;margin:16px 0 6px}
+.card input:not([type=checkbox],[type=file]),select,textarea{width:100%;min-height:48px;background:var(--field);border:1px solid var(--line);border-radius:12px;padding:11px 13px}
+textarea{min-height:104px;resize:vertical;display:block}::placeholder{color:var(--soft);opacity:.85}
+.hint{font-size:14px;color:var(--soft);margin:6px 0 0}
+.card .check{display:flex;gap:12px;align-items:center;min-height:48px;margin:14px 0 0}.check input{width:24px;height:24px;accent-color:var(--blue);flex:none}
+.opts{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:8px}.opts button[aria-pressed=true]{background:var(--blue);color:var(--onblue);border-color:var(--blue)}
+.row{display:flex;gap:10px;flex-wrap:wrap}.row>*{flex:1 1 130px}
+.card .pick{display:grid;place-items:center;margin:0;border-style:dashed;position:relative;color:var(--blue)}.pick input{position:absolute;inset:0;opacity:0;width:100%;cursor:pointer}
+.pics{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}.pics>div{width:104px}.pics img{width:104px;height:104px;object-fit:cover;border-radius:10px;display:block;background:var(--field)}
+.foto{width:104px;min-height:104px;display:grid;place-items:center;text-align:center;font-size:14px;background:var(--field);border-radius:10px;cursor:zoom-in}.pics .grande,.pics .grande img{width:100%;height:auto}.pics>div:has(.grande){width:100%}
+.pics button{width:100%;min-height:44px;border:0;padding:4px;font-size:14px;color:var(--bad)}
+.msg{border-radius:12px;padding:12px 14px;margin:0 0 16px;background:var(--card);border:1px solid var(--bad);color:var(--bad)}.msg.ok{border-color:var(--ok);color:var(--ok)}
+dl{margin:12px 0 0}dt{font-weight:600;font-size:14px;color:var(--soft);margin-top:12px}dd{margin:2px 0 0;white-space:pre-wrap;overflow-wrap:anywhere}
+.plain{border:0;color:var(--soft);font-size:15px;width:100%}
+</style>
+<nav aria-label="Seções"><button id="tab-form" type="button">Fechamento</button><button id="tab-rel" type="button">Relatório</button></nav>
+<p class="msg" id="aviso" role="status" hidden></p>
+<section id="form">
+<header><h1>Fechamento do bar</h1><p id="passo">Beijupirá</p></header>
+<div class="bar"><i id="prog" style="width:8%"></i></div>
+<div class="card" id="card"></div>
+<p class="msg" id="erro" role="alert" hidden></p>
+<div class="row" id="navs"><button id="volta" type="button">Voltar</button><button id="vai" type="button" class="main">Avançar</button></div>
+<button id="limpa" type="button" class="plain">Limpar e começar de novo</button>
+</section>
+<section id="rel" hidden>
+<style>
+.nums{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-bottom:16px}.nums div{background:var(--blue);color:var(--onblue);border-radius:14px;padding:14px}.nums b{display:block;font:600 34px/1 Fraunces,Georgia,serif;margin-bottom:4px}
+details.card{padding:0}details.card>div{padding:0 20px 20px}summary{padding:16px 20px;cursor:pointer;font-weight:600}summary span{display:block;font-weight:400;font-size:15px;color:var(--soft)}
+#busca{width:100%;margin-top:18px}
+</style>
+<header><h1>Relatório</h1><p>Fechamentos salvos do Beijupirá</p></header>
+<div class="card" style="margin-top:18px">
+<label for="periodo" style="margin-top:0">Período</label>
+<select id="periodo"><option value="0">Último expediente</option><option value="7" selected>Últimos 7 dias</option><option value="mes">Este mês</option><option value="x">Personalizado</option></select>
+<div class="row" id="datas" hidden><div><label for="de">De</label><input type="date" id="de"></div><div><label for="ate">Até</label><input type="date" id="ate"></div></div>
+<label for="quem">Responsável (opcional)</label><input id="quem" autocomplete="off" placeholder="Filtrar por nome">
+<label for="senha">Senha do relatório</label><input id="senha" type="password" autocomplete="current-password">
+<button id="busca" type="button" class="main">Buscar relatório</button>
+</div>
+<div id="saida" aria-live="polite"></div>
+</section>
+</main>
+<script src="config.js"></script>
+<script>
+{
+/* ===== PASSOS DO FORMULÁRIO: mude aqui para alterar perguntas ===== */
+const PASSOS = [
+ {t:'Identificação', c:[{k:'data',l:'Data do expediente',tipo:'date'},{k:'responsavel',l:'Responsável',p:'Digite o nome'}],
+  v:s=>!s.data?'Escolha a data do expediente':!s.responsavel?.trim()?'Digite o nome do responsável para continuar':''},
+ {t:'Movimento', e:'🌊', c:[{k:'fluxo',l:'Fluxo',tipo:'opts',o:['Fraco','Médio','Alto']}]},
+ {t:'Quebras', e:'💥', nada:'Sem quebras hoje', k:'quebras', c:[{k:'quebras',l:'Item, motivo e quantidade',tipo:'area',p:'Copo americano alto – acidente – 1',h:'Motivo: acidente, uso indevido ou desgaste'}], foto:'Foto do item quebrado'},
+ {t:'Desperdício de produtos', e:'🍹', nada:'Sem desperdício de produtos hoje', k:'desp_produtos', c:[{k:'desp_produtos',l:'Produto, motivo e quantidade',tipo:'area',p:'Caipirinha de limão – erro de pedido – 1',h:'Motivo: erro, validade ou cliente'}], foto:'Foto do produto desperdiçado'},
+ {t:'Desperdício de insumos', e:'🍋', nada:'Sem desperdício de insumos hoje', k:'desp_insumos', c:[{k:'desp_insumos',l:'Insumo, motivo e quantidade aproximada',tipo:'area',p:'Limão – passado – 6 unidades',h:'Motivo: passado, excesso ou armazenamento'}], foto:'Foto do insumo desperdiçado'},
+ {t:'Produção OK', e:'✅', c:[{k:'prod_ok',l:'Item e quantidade',tipo:'area',p:'Xarope de gengibre – 2L'}]},
+ {t:'Produção iniciada', e:'⏳', c:[{k:'prod_iniciada',l:'Item e o que falta',tipo:'area',p:'Xarope de hortelã – falta coar e engarrafar'}]},
+ {t:'Produção baixa', e:'📉', c:[{k:'prod_baixa',l:'Baixo, acabou ou abaixo do padrão',tipo:'area',p:'Baixo: gelo\nAcabou: limão'}]},
+ {t:'Estoque crítico', e:'🚨', c:[{k:'estoque',l:'Item baixo ou item que acabou',tipo:'area',p:'Item baixo: água tônica\nItem acabou: gin nacional'}]},
+ {t:'Limpeza e organização', e:'🧽', k:'limpeza', c:[{k:'fora_padrao',l:'Algo fora do padrão?',tipo:'opts',o:['Sim','Não']},{k:'limpeza_obs',l:'Observação (opcional)',p:'Câmara fria precisa de limpeza'}], foto:'Foto do que está fora do padrão', fotoSe:s=>s.fora_padrao==='Sim',
+  v:s=>s.fora_padrao?'':'Selecione “Sim” ou “Não” para continuar'},
+ {t:'Observações operacionais', e:'📝', c:[{k:'atencao',l:'Atenção',p:'Torneira de chopp pingando'},{k:'problema',l:'Problema',p:'Máquina de gelo com ruído estranho'},{k:'sugestao',l:'Sugestão',p:'Comprar mais baldes de gelo pro fds'}]},
+ {t:'Fechamento', e:'🌙', nada:'Nada adicional para fotografar hoje', k:'final', soFoto:true, c:[{k:'hora',l:'Bar fechado às',tipo:'time'}], foto:'Foto final do bar fechado'},
+ {t:'Revisão e envio', rev:true, c:[]}
+];
+const $=i=>document.getElementById(i), RASC='fechamento-beiju-rascunho';
+const el=(t,p={},...f)=>{const e=document.createElement(t);for(const k in p)k in e?e[k]=p[k]:e.setAttribute(k,p[k]);e.append(...f.filter(x=>x!=null));return e};
+const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+/* antes das 6h ainda conta como a noite anterior */
+const expediente=(menos=0)=>{const d=new Date();if(d.getHours()<6)d.setDate(d.getDate()-1);d.setDate(d.getDate()-menos);return iso(d)};
+const br=d=>{const [a,m,x]=String(d||'').split('-').map(Number);return a?new Date(a,m-1,x).toLocaleDateString('pt-BR',{weekday:'short',day:'2-digit',month:'2-digit',year:'numeric'}):'sem data'};
+const novo=()=>({step:0,id:Date.now().toString(36)+Math.random().toString(36).slice(2,8),r:{data:expediente(),fluxo:'Médio'},nada:{},fotos:{}});
+let S=novo(), enviando=0, salvando=false, salvo=null;
+
+const guarda=()=>{try{localStorage.setItem(RASC,JSON.stringify(S))}catch{}};
+const vazio=()=>{const n=novo().r;return S.step===0&&!S.edit&&!Object.keys(S.r).some(k=>!(k in n)&&S.r[k])};
+const erro=m=>{$('erro').textContent=m||'';$('erro').hidden=!m};
+
+const B=window.BANCO||{},URLB=String(B.url||'').trim().replace(/\/(rest\/v1\/?)?$/,''),CH=String(B.chave||'').trim();
+const api=async(fn,args={})=>{
+  if(!/^https?:\/\//.test(URLB)||!CH||CH.startsWith('COLE'))throw{message:'o arquivo config.js ainda não tem o endereço e a chave do banco'};
+  const ab=new AbortController(),t=setTimeout(()=>ab.abort(),45000);
+  const h={'Content-Type':'application/json',apikey:CH};if(CH.startsWith('eyJ'))h.Authorization='Bearer '+CH;
+  try{const q=await fetch(URLB+'/rest/v1/rpc/bar_'+fn,{method:'POST',headers:h,body:JSON.stringify(args),signal:ab.signal});
+    const d=await q.json().catch(()=>null);
+    if(!q.ok)throw{message:q.status===401||q.status===403?'a chave do banco está errada':q.status===404?'o banco ainda não foi instalado':`o banco respondeu com erro ${q.status}`};
+    if(d?.erro)throw{message:d.erro};
+    return d?.ok;
+  }catch(e){throw e?.name==='AbortError'?{message:'a internet está lenta'}:e instanceof TypeError?{message:'sem conexão com o banco. Confira a internet'}:e}
+  finally{clearTimeout(t)}};
+let senha='',fora=false; /* sem banco, a foto deixa de ser obrigatória */
+const F={}; /* fotos já vistas nesta visita */
+/* ===== fotos ===== */
+const reduz=async f=>{
+  const url=URL.createObjectURL(f);
+  try{const im=new Image();im.src=url;await im.decode();
+    const k=Math.min(1,1080/Math.max(im.naturalWidth,im.naturalHeight)),c=el('canvas',{width:Math.round(im.naturalWidth*k),height:Math.round(im.naturalHeight*k)});
+    c.getContext('2d').drawImage(im,0,0,c.width,c.height);
+    return c.toDataURL('image/jpeg',.68);
+  }finally{URL.revokeObjectURL(url)}
+};
+const sobe=async(k,arqs)=>{
+  const dono=S;enviando++;erro('');desenhaFotos(k);
+  try{for(const f of arqs){const u=await reduz(f),id=await api('subir_foto',{p_imagem:u.split(',')[1]});F[id]=u;(dono.fotos[k]??=[]).push(id);if(S===dono){guarda();desenhaFotos(k)}}
+  }catch(e){erro('A foto não subiu: '+(e?.message||'tente de novo')+'.')}
+  enviando--;desenhaFotos(k);
+};
+const imagem=(id,alt)=>{
+  const c=el('div',{className:'foto'}),mostra=()=>c.replaceChildren(el('img',{src:F[id],alt}));
+  if(F[id])mostra();else{c.textContent='Foto salva';if(senha)api('foto',{p_id:id,p_senha:senha}).then(b=>{F[id]='data:image/jpeg;base64,'+b;mostra()}).catch(()=>c.textContent='Foto não carregou')}
+  c.onclick=()=>c.classList.toggle('grande');return c};
+const desenhaFotos=k=>{
+  const g=$('pics-'+k);if(!g)return;
+  g.replaceChildren(...(S.fotos[k]||[]).map((id,i)=>el('div',{},imagem(id,'Foto '+(i+1)),el('button',{type:'button',textContent:'Remover',onclick(){S.fotos[k]=S.fotos[k].filter(x=>x!==id);guarda();desenhaFotos(k)}}))));
+  if(enviando)g.append(el('p',{className:'hint',textContent:'Enviando foto…'}));
+};
+
+/* ===== formulário ===== */
+const campo=c=>{
+  const id='f-'+c.k,põe=v=>{S.r[c.k]=v;guarda();erro('')};
+  if(c.tipo==='opts'){
+    const g=el('div',{className:'opts',role:'group','aria-label':c.l},...c.o.map(o=>el('button',{type:'button',textContent:o,'aria-pressed':String(S.r[c.k]===o),onclick(){põe(o);for(const b of g.children)b.setAttribute('aria-pressed',b===this);mostraFoto()}})));
+    return [el('span',{className:'lab',textContent:c.l}),g];
+  }
+  const i=el(c.tipo==='area'?'textarea':'input',{id,placeholder:c.p||'',autocomplete:'off',oninput(){põe(i.value)}});
+  if(c.tipo&&c.tipo!=='area')i.type=c.tipo;
+  i.value=S.r[c.k]||'';
+  return [el('label',{htmlFor:id,textContent:c.l}),i,c.h&&el('p',{className:'hint',textContent:c.h})];
+};
+const mostraFoto=()=>{const p=PASSOS[S.step],a=$('area-foto'),d=$('area-campos');const n=!!S.nada[p.k];
+  if(d)d.hidden=n&&!p.soFoto;if(a)a.hidden=n||(p.fotoSe&&!p.fotoSe(S.r))};
+const desenha=()=>{
+  const p=PASSOS[S.step],card=$('card');erro('');
+  $('passo').textContent=salvo?'Beijupirá':`Passo ${S.step+1} de ${PASSOS.length}`+(S.edit?' (corrigindo fechamento salvo)':'');
+  $('prog').style.width=(salvo?100:(S.step+1)/PASSOS.length*100)+'%';
+  $('navs').hidden=!!salvo;$('volta').hidden=!S.step;$('limpa').hidden=!!salvo;
+  $('vai').textContent=p.rev?(S.edit?'Salvar correção':'Salvar registro'):'Avançar';
+  if(salvo){card.replaceChildren(el('h2',{textContent:'Fechamento registrado, maré em paz.'}),el('p',{textContent:`${br(salvo.data)}, por ${salvo.responsavel}.`}),
+    el('div',{className:'row'},copiar(salvo),el('button',{type:'button',textContent:'Novo fechamento',onclick(){salvo=null;S=novo();desenha()}})));return}
+  const f=[el('h2',{textContent:p.t})];
+  if(p.rev)f.push(resumo(registro()),el('p',{},copiar(null)));
+  if(p.nada)f.push(el('label',{className:'check'},el('input',{type:'checkbox',id:'nada',checked:!!S.nada[p.k],onchange(){S.nada[p.k]=this.checked;guarda();erro('');mostraFoto()}}),p.nada));
+  const campos=el('div',{id:'area-campos'},...p.c.flatMap(campo).filter(Boolean));
+  p.soFoto?f.splice(1,0,campos):f.push(campos);
+  if(p.foto){const bt=(t,cap)=>el('label',{className:'pick'},t,el('input',Object.assign({type:'file',accept:'image/*',multiple:!cap,'aria-label':t,onchange(){const a=[...this.files];this.value='';if(a.length)sobe(p.k,a)}},cap?{capture:'environment'}:{})));
+    f.push(el('div',{id:'area-foto'},el('span',{className:'lab',textContent:p.foto}),el('div',{className:'row'},bt('Tirar foto',true),bt('Galeria')),el('div',{className:'pics',id:'pics-'+p.k})))}
+  card.replaceChildren(...f);if(p.foto)desenhaFotos(p.k);mostraFoto();
+};
+const valida=p=>{
+  const m=p.v?.(S.r);if(m)return m;
+  if(enviando)return 'Espere a foto terminar de subir';
+  const n=S.nada[p.k];
+  if(p.nada&&!n&&!p.soFoto&&!S.r[p.k]?.trim())return `Escreva o que aconteceu ou marque “${p.nada}”`;
+  if(p.foto&&!fora&&!n&&(!p.fotoSe||p.fotoSe(S.r))&&!S.fotos[p.k]?.length)return p.nada?`Anexe ao menos uma foto ou marque “${p.nada}”`:'Anexe a foto do que está fora do padrão';
+  return '';
+};
+const registro=()=>{
+  const r={...S.r},fotos={};
+  for(const p of PASSOS)if(p.k){const n=S.nada[p.k];if(n&&!p.soFoto)r[p.k]='';if(!n&&(!p.fotoSe||p.fotoSe(S.r))&&S.fotos[p.k]?.length)fotos[p.k]=S.fotos[p.k]}
+  return {...r,responsavel:(r.responsavel||'').trim(),nada:{...S.nada},fotos};
+};
+const linhas=r=>PASSOS.filter(p=>p.e).map(p=>{
+  const nada=p.nada&&!p.soFoto&&r.nada?.[p.k];
+  const t=nada?p.nada:p.c.filter(c=>r[c.k]).map(c=>p.c.length>1?`${c.l.replace(' (opcional)','')}${c.l.endsWith('?')?'':':'} ${r[c.k]}`:c.tipo==='time'?`Bar fechado às ${r[c.k]}`:String(r[c.k])).join('\n');
+  return {p,t:t.trim()||'Nada informado'}});
+const resumo=(r)=>el('dl',{},el('dt',{textContent:'Data e responsável'}),el('dd',{textContent:`${br(r.data)}, ${r.responsavel}`}),
+  ...linhas(r).flatMap(({p,t})=>[el('dt',{textContent:p.t}),el('dd',{textContent:t}),r.fotos?.[p.k]?.length?el('dd',{className:'pics'},...r.fotos[p.k].map(id=>imagem(id,'Foto: '+p.t))):null]).filter(Boolean));
+const zap=r=>`📋 *FECHAMENTO DO BAR — BEIJUPIRÁ*\n📅 ${br(r.data)}\n👤 ${r.responsavel}\n`+linhas(r).map(({p,t})=>`\n${p.e} *${p.t}*\n${t}`).join('\n');
+const copiar=r=>el('button',{type:'button',textContent:'Copiar para o WhatsApp',async onclick(){
+  const t=zap(r||registro());
+  try{await navigator.clipboard.writeText(t);this.textContent='Copiado'}
+  catch{const a=el('textarea',{value:t,readOnly:true});this.after(a);a.select();this.textContent='Selecione e copie o texto'}
+  setTimeout(()=>this.textContent='Copiar para o WhatsApp',2500)}});
+
+const salvar=async()=>{
+  if(salvando)return;
+  for(let i=0;i<PASSOS.length;i++){const m=valida(PASSOS[i]);if(m){S.step=i;desenha();erro(m);return}}
+  salvando=true;$('vai').disabled=$('volta').disabled=$('limpa').disabled=true;$('vai').textContent='Salvando…';
+  let falha='';const r=registro();
+  try{r.id=S.id;if(S.edit)r.corrigidoEm=new Date().toISOString();
+    await api('salvar',{p_dados:r,p_senha:S.edit?senha:''});
+    salvo=r;S=novo();try{localStorage.removeItem(RASC)}catch{}
+  }catch(e){falha=e?.message||'erro desconhecido'}
+  salvando=false;$('vai').disabled=$('volta').disabled=$('limpa').disabled=false;desenha();
+  if(falha)erro(`Não salvou: ${falha}. O que você preencheu continua aqui. Tente de novo ou copie o resumo pro WhatsApp.`);
+  scrollTo(0,0);
+};
+$('vai').onclick=()=>{const m=valida(PASSOS[S.step]);if(m)return erro(m);if(PASSOS[S.step].rev)return salvar();S.step++;guarda();desenha();scrollTo(0,0)};
+$('volta').onclick=()=>{S.step--;guarda();desenha();scrollTo(0,0)};
+/* ações que apagam pedem um segundo toque */
+const doisToques=(b,txt,fn)=>{let t;const o=b.textContent;b.onclick=()=>{if(t){clearTimeout(t);t=0;b.textContent=o;fn()}else{b.textContent=txt;t=setTimeout(()=>{t=0;b.textContent=o},4000)}};return b};
+doisToques($('limpa'),'Toque de novo para limpar tudo',()=>{S=novo();try{localStorage.removeItem(RASC)}catch{}desenha()});
+
+/* ===== relatório ===== */
+const aba=q=>{const f=q==='form';$('form').hidden=!f;$('rel').hidden=f;$('tab-form').setAttribute('aria-pressed',f);$('tab-rel').setAttribute('aria-pressed',!f)};
+$('tab-form').onclick=()=>aba('form');$('tab-rel').onclick=()=>{aba('rel');if(senha)buscar()};
+$('periodo').onchange=()=>{$('datas').hidden=$('periodo').value!=='x'};
+$('de').value=expediente(7);$('ate').value=expediente();
+let vez=0;
+const buscar=async()=>{
+  const eu=++vez,out=$('saida'),p=$('periodo').value,diz=(t,ok)=>out.replaceChildren(el('p',{className:'msg'+(ok?' ok':''),textContent:t}));
+  const ate=p==='x'?$('ate').value:expediente(),de=p==='x'?$('de').value:p==='mes'?ate.slice(0,8)+'01':p==='7'?expediente(6):ate;
+  if(!de||!ate||de>ate)return diz('Confira as datas: “De” precisa vir antes de “Até”.');
+  const sen=$('senha').value;if(!sen)return diz('Digite a senha do relatório.');
+  diz('Buscando…',1);
+  try{const s=await api('buscar',{p_de:de,p_ate:ate,p_senha:sen});senha=sen;
+    if(eu!==vez)return;
+    const n=$('quem').value.trim().toLowerCase(),L=s.filter(r=>!n||String(r.responsavel||'').toLowerCase().includes(n));
+    if(!L.length)return diz('Nenhum fechamento salvo nesse período.',1);
+    const q=f=>L.filter(f).length;
+    out.replaceChildren(el('div',{className:'nums'},...[[L.length,L.length>1?'fechamentos':'fechamento'],[q(r=>r.quebras),'com quebras'],[q(r=>r.desp_produtos||r.desp_insumos),'com desperdício'],[q(r=>r.fora_padrao==='Sim'),'com limpeza fora do padrão']].map(([a,b])=>el('div',{},el('b',{textContent:a}),b))),
+      ...L.map(item));
+  }catch(e){if(eu===vez)diz('Não deu para buscar: '+(e?.message||'tente de novo')+'.')}
+};
+const item=r=>{
+  const caixa=el('details',{className:'card'},el('summary',{},br(r.data),el('span',{textContent:`${r.responsavel||'Sem nome'}, movimento ${String(r.fluxo||'não informado').toLowerCase()}`})));
+  const corr=el('button',{type:'button',textContent:'Corrigir'}),abre=()=>{const {id,nada,fotos,corrigidoEm,...c}=r;salvo=null;
+    S={step:0,id,edit:true,r:{...c},nada:{...nada},fotos:Object.fromEntries(Object.entries(fotos||{}).map(([k,v])=>[k,[...v]]))};guarda();aba('form');desenha();scrollTo(0,0)};
+  corr.onclick=()=>{if(vazio())abre();else{doisToques(corr,'Tem um rascunho aberto. Toque para trocar',abre);corr.click()}};
+  const apaga=el('button',{type:'button',textContent:'Apagar',style:'color:var(--bad)'});
+  doisToques(apaga,'Toque de novo para apagar',async()=>{apaga.disabled=true;
+    try{await api('apagar',{p_id:r.id,p_senha:senha});buscar()}
+    catch{apaga.disabled=false;apaga.textContent='Não apagou, tente de novo'}});
+  caixa.ontoggle=()=>{if(caixa.open&&!caixa.children[1])caixa.append(el('div',{},resumo(r),el('div',{className:'row',style:'margin-top:18px'},copiar(r),corr,apaga)))};
+  return caixa;
+};
+$('busca').onclick=buscar;
+
+{let x;try{x=JSON.parse(localStorage.getItem(RASC))}catch{}
+  /* correção precisa da senha, então só o rascunho novo volta sozinho */
+  if(x?.r&&x.id&&!x.edit&&PASSOS[x.step])S={...novo(),...x};
+  aba('form');desenha()}
+/* avisa logo na abertura se o banco estiver fora do ar */
+api('no_ar').catch(e=>{fora=true;$('aviso').textContent='Atenção: '+e.message+'. Dá para preencher e copiar para o WhatsApp, mas não para salvar.';$('aviso').hidden=false});
+}
+</script>
+</body>
+</html>
