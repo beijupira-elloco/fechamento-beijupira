@@ -73,7 +73,6 @@ details.card{padding:0}details.card>div{padding:0 18px 18px}summary{padding:16px
 <select id="periodo"><option value="0">Hoje</option><option value="7" selected>Últimos 7 dias</option><option value="mes">Este mês</option><option value="x">Personalizado</option></select>
 <div class="row" id="datas" hidden><div><label for="de">De</label><input type="date" id="de"></div><div><label for="ate">Até</label><input type="date" id="ate"></div></div>
 <label for="quem">Responsável (opcional)</label><input id="quem" autocomplete="off" placeholder="Filtrar por nome">
-<label for="senha">Senha do relatório</label><input id="senha" type="password" autocomplete="current-password">
 <button id="busca" type="button" class="main">Buscar relatório</button>
 </div>
 <div id="saida" aria-live="polite"></div>
@@ -144,7 +143,7 @@ const sobe=async(k,arqs)=>{
 };
 const imagem=(id,alt)=>{
   const c=el('div',{className:'foto'}),mostra=()=>c.replaceChildren(el('img',{src:F[id],alt}));
-  if(F[id])mostra();else{c.textContent='Foto salva';if(senha)api('foto',{p_id:id,p_senha:senha}).then(b=>{F[id]='data:image/jpeg;base64,'+b;mostra()}).catch(()=>c.textContent='Foto não carregou')}
+  if(F[id])mostra();else{c.textContent='Foto salva';api('foto',{p_id:id}).then(b=>{F[id]='data:image/jpeg;base64,'+b;mostra()}).catch(()=>c.textContent='Foto não carregou')}
   c.onclick=()=>c.classList.toggle('grande');return c};
 const desenhaFotos=k=>{
   const g=$('pics-'+k);if(!g)return;
@@ -238,7 +237,7 @@ doisToques($('limpa'),'Toque de novo para limpar tudo',()=>{S=novo();try{localSt
 
 /* ===== relatório ===== */
 const aba=q=>{const f=q==='form';$('form').hidden=!f;$('rel').hidden=f;$('tab-form').setAttribute('aria-pressed',f);$('tab-rel').setAttribute('aria-pressed',!f)};
-$('tab-form').onclick=()=>aba('form');$('tab-rel').onclick=()=>{aba('rel');if(senha)buscar()};
+$('tab-form').onclick=()=>aba('form');$('tab-rel').onclick=()=>{aba('rel');buscar()};
 $('periodo').onchange=()=>{$('datas').hidden=$('periodo').value!=='x'};
 $('de').value=expediente(7);$('ate').value=expediente();
 let vez=0;
@@ -246,9 +245,8 @@ const buscar=async()=>{
   const eu=++vez,out=$('saida'),p=$('periodo').value,diz=(t,ok)=>out.replaceChildren(el('p',{className:'msg'+(ok?' ok':''),textContent:t}));
   const ate=p==='x'?$('ate').value:expediente(),de=p==='x'?$('de').value:p==='mes'?ate.slice(0,8)+'01':p==='7'?expediente(6):ate;
   if(!de||!ate||de>ate)return diz('Confira as datas: “De” precisa vir antes de “Até”.');
-  const sen=$('senha').value;if(!sen)return diz('Digite a senha do relatório.');
   diz('Buscando…',1);
-  try{const s=await api('buscar',{p_de:de,p_ate:ate,p_senha:sen});senha=sen;
+  try{const s=await api('buscar',{p_de:de,p_ate:ate});
     if(eu!==vez)return;
     const n=$('quem').value.trim().toLowerCase(),L=s.filter(r=>!n||String(r.responsavel||'').toLowerCase().includes(n));
     if(!L.length)return diz('Nenhum fechamento salvo nesse período.',1);
@@ -257,16 +255,27 @@ const buscar=async()=>{
       ...L.map(item));
   }catch(e){if(eu===vez)diz('Não deu para buscar: '+(e?.message||'tente de novo')+'.')}
 };
+/* ver é livre; corrigir e apagar pedem a senha uma vez por visita */
+const comSenha=(linha,fn)=>{
+  if(senha)return fn();
+  if(linha.nextElementSibling)return linha.nextElementSibling.querySelector('input').focus();
+  const i=el('input',{type:'password',autocomplete:'current-password','aria-label':'Senha'}),m=el('p',{className:'msg',role:'alert',hidden:true}),b=el('button',{className:'main',textContent:'Confirmar'});
+  const f=el('form',{},el('span',{className:'lab',textContent:'Senha para corrigir ou apagar'}),el('div',{className:'row'},i,b),m);
+  f.onsubmit=async e=>{e.preventDefault();if(!i.value)return;b.disabled=true;m.hidden=true;
+    try{await api('confere_senha',{p_senha:i.value});senha=i.value;f.remove();fn()}catch(x){m.textContent=x?.message||'tente de novo';m.hidden=false;b.disabled=false}};
+  linha.after(f);i.focus();
+};
 const item=r=>{
   const caixa=el('details',{className:'card'},el('summary',{},br(r.data),el('span',{textContent:`${r.responsavel||'Sem nome'}, movimento ${String(r.fluxo||'não informado').toLowerCase()}`})));
   const corr=el('button',{type:'button',textContent:'Corrigir'}),abre=()=>{const {id,nada,fotos,corrigidoEm,...c}=r;salvo=null;
     S={step:0,id,edit:true,r:{...c},nada:{...nada},fotos:Object.fromEntries(Object.entries(fotos||{}).map(([k,v])=>[k,[...v]]))};guarda();aba('form');desenha();scrollTo(0,0)};
-  corr.onclick=()=>{if(vazio())abre();else{doisToques(corr,'Tem um rascunho aberto. Toque para trocar',abre);corr.click()}};
+  corr.onclick=()=>comSenha(linha,()=>{if(vazio())abre();else{doisToques(corr,'Tem um rascunho aberto. Toque para trocar',abre);corr.click()}});
   const apaga=el('button',{type:'button',textContent:'Apagar',style:'color:var(--bad)'});
-  doisToques(apaga,'Toque de novo para apagar',async()=>{apaga.disabled=true;
+  doisToques(apaga,'Toque de novo para apagar',()=>comSenha(linha,async()=>{apaga.disabled=true;
     try{await api('apagar',{p_id:r.id,p_senha:senha});buscar()}
-    catch{apaga.disabled=false;apaga.textContent='Não apagou, tente de novo'}});
-  caixa.ontoggle=()=>{if(caixa.open&&!caixa.children[1])caixa.append(el('div',{},resumo(r),el('div',{className:'row',style:'margin-top:18px'},copiar(r),corr,apaga)))};
+    catch{apaga.disabled=false;apaga.textContent='Não apagou, tente de novo'}}));
+  const linha=el('div',{className:'row',style:'margin-top:18px'},copiar(r),corr,apaga);
+  caixa.ontoggle=()=>{if(caixa.open&&!caixa.children[1])caixa.append(el('div',{},resumo(r),linha))};
   return caixa;
 };
 $('busca').onclick=buscar;
