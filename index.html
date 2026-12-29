@@ -93,8 +93,8 @@ const PASSOS = [
  {n:'6', t:'Produção iniciada', e:'⏳', c:[{k:'prod_iniciada',l:'Item — o que falta',tipo:'area',p:'Xarope de hortelã – falta coar e engarrafar'}]},
  {n:'7', t:'Produção baixa', e:'📉', c:[{k:'prod_baixa',l:'Baixo / acabou / abaixo do padrão',tipo:'area',p:'Baixo: gelo\nAcabou: limão'}]},
  {n:'8', t:'Estoque crítico', e:'🚨', c:[{k:'estoque',l:'Item baixo / item acabou',tipo:'area',p:'Item baixo: água tônica\nItem acabou: gin nacional'}]},
- {n:'9', t:'Limpeza / organização', e:'🧽', k:'limpeza', c:[{k:'fora_padrao',l:'Algo fora do padrão?',tipo:'opts',o:['Sim','Não']},{k:'limpeza_obs',l:'Observação (opcional)',p:'Câmara fria precisa de limpeza'}], foto:'Foto do bar limpo (comprovante de fechamento)', fotoSe:s=>s.fora_padrao==='Sim',
-  v:s=>s.fora_padrao?'':'Selecione "Sim" ou "Não", e anexe a foto caso tenha algo fora do padrão'},
+ {n:'9', t:'Limpeza / organização', e:'🧽', k:'limpeza', c:[{k:'fora_padrao',l:'Algo fora do padrão?',tipo:'opts',o:['Sim','Não']},{k:'limpeza_obs',l:'Observação (opcional)',p:'Câmara fria precisa de limpeza'}], foto:'Foto (opcional)', fotoLivre:true, fotoSe:s=>s.fora_padrao==='Sim',
+  v:s=>s.fora_padrao?'':'Selecione "Sim" ou "Não" para continuar'},
  {n:'10', t:'Observações operacionais', b:'Observações', e:'📝', c:[{k:'atencao',l:'⚠️ Atenção',p:'Torneira de chopp pingando'},{k:'problema',l:'⛔ Problema',p:'Máquina de gelo com ruído estranho'},{k:'sugestao',l:'💡 Sugestão',p:'Comprar mais baldes de gelo pro fds'}]},
  {n:'➡', t:'Fechamento', e:'🌙', nada:'Nada adicional para fotografar hoje', k:'final', soFoto:true, c:[{k:'hora',l:'Bar fechado às',tipo:'time'}], foto:'Foto final do bar fechado (comprovante)'},
  {n:'✓', t:'Revisão e envio', rev:true, c:[]}
@@ -192,7 +192,7 @@ const valida=p=>{
   if(enviando)return 'Espere a foto terminar de subir';
   const n=S.nada[p.k];
   if(p.nada&&!n&&!p.soFoto&&!S.r[p.k]?.trim())return `Escreva o que aconteceu ou marque "${p.nada}"`;
-  if(p.foto&&!fora&&!n&&(!p.fotoSe||p.fotoSe(S.r))&&!S.fotos[p.k]?.length)return p.nada?`Anexe ao menos uma foto para continuar (ou marque "${p.nada}")`:'Anexe a foto para continuar';
+  if(p.foto&&!p.fotoLivre&&!fora&&!n&&(!p.fotoSe||p.fotoSe(S.r))&&!S.fotos[p.k]?.length)return p.nada?`Anexe ao menos uma foto para continuar (ou marque "${p.nada}")`:'Anexe a foto para continuar';
   return '';
 };
 const registro=()=>{
