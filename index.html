@@ -93,6 +93,11 @@ nav button[aria-pressed=true]{color:#14324b}.pass i.f{background:#7cc4f5}
 @media(max-width:360px){.bl summary{padding:12px}.bl .tags em{font-size:13.5px;gap:4px}nav button{padding:8px 13px}#tema{width:44px}.li{grid-template-columns:minmax(0,1fr) 70px 70px;gap:6px}.mare .noites{margin:14px 8px 0;gap:4px}.noites .h{font-size:11px}.tres b{font-size:22px}.tres{padding:14px 12px 0}}
 .noites [aria-pressed=true]{outline:3px solid var(--ink);outline-offset:2px}
 .vt{width:100%;margin-top:14px;border-radius:99px;color:var(--azul)}.todos{margin-top:10px}.todos button{display:grid;grid-template-columns:30px minmax(0,1fr) auto;gap:12px;align-items:center;width:100%;text-align:left;font-weight:400;border:0;background:var(--card);padding:12px 16px;margin-bottom:8px;border-radius:16px}.todos b,.todos .s{display:block}.todos .s{color:var(--soft);font-size:15px}.todos strong{font:800 21px/1 'Red Hat Display',sans-serif}
+.bx{display:inline-flex;align-items:flex-end;gap:2px;height:16px;flex:none}.bx i{width:5px;border-radius:1.5px;background:currentColor;opacity:.28}.bx i:nth-child(1){height:6px}.bx i:nth-child(2){height:11px}.bx i:nth-child(3){height:16px}.bx i.on{opacity:1}
+.mv{display:inline-flex;align-items:center;gap:8px}.mvg{margin-top:14px}.mvg .mv{background:var(--azul);color:var(--on);font-weight:700;font-size:17px;padding:8px 16px;border-radius:99px}.todos .mv{color:var(--azul);font-weight:600;font-size:15px;margin-top:3px}.li .mv{text-align:left;justify-content:flex-start}.li .mv .bx{color:var(--azul)}
+.noites .bx{margin-top:2px;height:14px}.leg .bx{color:var(--azul);gap:2px;align-items:flex-end}
+.cm{background:var(--card);border-radius:20px;padding:16px 18px;margin-bottom:10px}.cm .fr{margin:0 0 12px;font-weight:700;font-size:19px}.faixam{display:flex;gap:3px;height:16px}.faixam i{border-radius:4px;background:var(--azul)}.faixam .f2{opacity:.62}.faixam .f1{opacity:.32}
+.tm{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:14px}.tm>div{display:grid;grid-template-columns:auto 1fr;align-items:center;gap:2px 8px}.tm .bx{color:var(--azul)}.tm .num{font-size:30px;line-height:1}.tm span:last-child{grid-column:1/-1;color:var(--soft);font-size:14.5px}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
 </style>
 </head>
@@ -408,7 +413,7 @@ const comparar=(L,R,ant)=>{
     /* a seta usa a média por noite, porque os períodos podem ter números diferentes de fechamentos */
     return {t,a:String(a),b:String(b),s:a||b?`Por noite: ${dec(pa)} antes, ${dec(pb)} agora`:'',x:Math.abs(d)<.05?0:Math.sign(d)}});
   if(Q.media&&R.media){const d=Math.round(R.mv-Q.mv);linhas.push({t:'Horário médio',a:Q.media,b:R.media,s:d?`${Math.abs(d)} min ${d>0?'mais tarde':'mais cedo'}`:'Igual',x:null})}
-  return {linhas,na:ant.L.length,nb:L.length};
+  return {fa:Q.fl,fb:R.fl,linhas,na:ant.L.length,nb:L.length};
 };
 const SETA={'1':['▲','subiu','pior'],'-1':['▼','caiu','bom'],'0':['=','igual','']};
 /* ===== resumo com alertas no fim do relatório ===== */
@@ -440,29 +445,32 @@ const contaResumo=L=>{
   simples('r','Problemas',r=>r.problema,r=>r.problema);
   simples('y','Atenção',r=>r.atencao,r=>r.atencao);
   A.sort((a,b)=>(a.z==='r'?0:1)-(b.z==='r'?0:1));
-  /* o que foi produzido e o que ficou pela metade; não muda a cor da noite */
-  const linhasDe=(t,k)=>k==='prod_ok'?separa(t):String(t||'').split(/\n|;/).map(x=>x.trim()).filter(Boolean);
-  const P=[['prod_ok','g','Produção feita'],['prod_iniciada','i','Produção iniciada']].map(([k,z,t])=>{const R=L.filter(r=>linhasDe(r[k],k).length),n=R.reduce((a,r)=>a+linhasDe(r[k],k).length,0);return {k,z,t,n,s:`${pl(n,'item','itens')} em ${noites(R.length)}`,l:R.map(r=>[r.data,linhasDe(r[k],k).join('\n')])}}).filter(p=>p.n);
   /* horário antes do meio-dia é madrugada da mesma noite */
   const H=L.map(r=>{const m=/^(\d\d):(\d\d)/.exec(r.hora||'');return {d:r.data,h:m?m[0]:'',v:m?(+m[1]<12?24:0)*60+m[1]*60+ +m[2]:null}}),V=H.filter(x=>x.v!=null).sort((a,b)=>a.v-b.v);
   const hm=v=>{v=Math.round(v)%1440;return String(Math.floor(v/60)).padStart(2,'0')+':'+String(v%60).padStart(2,'0')};
   const flu={};for(const r of L)flu[r.fluxo]=(flu[r.fluxo]||0)+1;
-  return {A,P,H,mv:V.length?V.reduce((a,x)=>a+x.v,0)/V.length:0,cedo:V[0],tarde:V.at(-1),media:V.length?hm(V.reduce((a,x)=>a+x.v,0)/V.length):'',flu:['Alto','Médio','Fraco'].filter(k=>flu[k]).map(k=>`${flu[k]} ${k.toLowerCase()}`)};
+  return {A,H,mv:V.length?V.reduce((a,x)=>a+x.v,0)/V.length:0,cedo:V[0],tarde:V.at(-1),media:V.length?hm(V.reduce((a,x)=>a+x.v,0)/V.length):'',fl:flu,flu:['Alto','Médio','Fraco'].filter(k=>flu[k]).map(k=>`${flu[k]} ${k.toLowerCase()}`)};
 };
-const EMO={Quebras:'💥','Desperdício produtos':'🍹','Desperdício insumos':'🍋','Limpeza fora do padrão':'🧽','Produção baixa':'📉','Estoque crítico':'🚨',Problemas:'⛔','Atenção':'⚠️','Quebra ou desperdício sem foto':'📷','Produção feita':'✅','Produção iniciada':'⏳','Horário médio':'🌙',
+const EMO={Quebras:'💥','Desperdício produtos':'🍹','Desperdício insumos':'🍋','Limpeza fora do padrão':'🧽','Produção baixa':'📉','Estoque crítico':'🚨',Problemas:'⛔','Atenção':'⚠️','Quebra ou desperdício sem foto':'📷','Horário médio':'🌙',
   vidro:'💥',nao:'🚫',relogio:'🕰️',xis:'❌',data:'📅',pessoa:'🙋',caixa:'📦',folha:'🥀',pilha:'📚',gelo:'❄️',repete:'🔁'};
 const zapNivel=t=>t.replace(/^(Abaixo do padrão|Baixo|Acabou): /gm,(x,n)=>({Baixo:'🟡',Acabou:'🔴'}[n]||'🟠')+' '+x);
 const zapLista=l=>l.map(([d,t])=>`▪️ ${dia(d)}: ${zapNivel(t).replace(/\n/g,', ')}`).join('\n');
-const zapResumo=(L,R,de,ate,falta,C,ant)=>`📊 *RESUMO DOS FECHAMENTOS — BEIJUPIRÁ*\n📅 ${dia(de)} a ${dia(ate)}\n🗒️ ${L.length} ${L.length===1?'fechamento':'fechamentos'}\n🌊 Movimento: ${R.flu.join(', ')||'não informado'}\n`
+const zapResumo=(L,R,de,ate,falta,C,ant)=>`📊 *RESUMO DOS FECHAMENTOS — BEIJUPIRÁ*\n📅 ${dia(de)} a ${dia(ate)}\n🗒️ ${L.length} ${L.length===1?'fechamento':'fechamentos'}\n\n🌊 *Movimento*\n${FLUXO.filter(f=>R.fl[f]).map(f=>`▪️ ${f}: ${R.fl[f]} ${R.fl[f]===1?'noite':'noites'} (${L.filter(r=>r.fluxo===f).map(r=>dia(r.data)).join('; ')})`).join('\n')||'▪️ Não informado'}\n`
   +(falta.length?`\n📭 *Noites sem fechamento*\n${falta.map(d=>'▪️ '+dia(d)).join('\n')}\n`:'')
   +['r','y'].map(z=>{const A=R.A.filter(a=>a.z===z);return A.length?`\n${z==='r'?'🔴 *RESOLVER*':'🟡 *ATENÇÃO*'}\n`+A.map(a=>`\n${EMO[a.t]} *${a.t}* (${a.s})\n${a.m.length?a.m.map(m=>m.i?`${EMO[m.i]} ${m.t}`:zapNivel(m.t)).join(', ')+'\n':''}${zapLista(a.l)}\n`).join(''):''}).join('')
   +(R.A.length||falta.length?'':'\n🟢 Tudo em ordem no período.\n')
-  +R.P.map(p=>`\n${EMO[p.t]} *${p.t}* (${p.s})\n${zapLista(p.l)}\n`).join('')
-  +(C?`\n📈 *Comparado com ${dia(ant.de)} a ${dia(ant.ate)}* (${C.na} ${C.na===1?'fechamento':'fechamentos'})\n${C.linhas.map(l=>`${EMO[l.t]} ${l.t}: ${l.a} → ${l.b} ${l.x==null?`(${l.s.toLowerCase()})`:({'1':'🔴 piorou','-1':'🟢 melhorou','0':'⚪ igual'})[l.x]}`).join('\n')}\n`:'')
+  +(C?`\n📈 *Comparado com ${dia(ant.de)} a ${dia(ant.ate)}* (${C.na} ${C.na===1?'fechamento':'fechamentos'})\n🌊 Movimento: ${FLUXO.map(f=>`${f.toLowerCase()} ${C.fa[f]||0} → ${C.fb[f]||0}`).join(', ')}\n${C.linhas.map(l=>`${EMO[l.t]} ${l.t}: ${l.a} → ${l.b} ${l.x==null?`(${l.s.toLowerCase()})`:({'1':'🔴 piorou','-1':'🟢 melhorou','0':'⚪ igual'})[l.x]}`).join('\n')}\n`:'')
   +`\n🌙 *Horário de fechamento*\n${R.media?`Média ${R.media}, mais cedo ${R.cedo.h}, mais tarde ${R.tarde.h}\n`:''}${R.H.map(x=>`▪️ ${dia(x.d)}: ${x.h||'não informado'}`).join('\n')}`;
 const VER={'1':['Piorou','pior'],'-1':['Melhorou','bom'],'0':['Igual','neutro']};
 /* datas curtas: 18 a 24/12 */
 const faixa=(a,b)=>{const [,m,x]=a.split('-'),[,n,y]=b.split('-');return a===b?`${x}/${m}`:m===n?`${x} a ${y}/${n}`:`${x}/${m} a ${y}/${n}`};
+const cartaoMov=(fl,n)=>{
+  const F=FLUXO.filter(f=>fl[f]),mx=Math.max(...F.map(f=>fl[f])),top=F.filter(f=>fl[f]===mx);
+  if(!F.length)return null;
+  return el('div',{className:'cm'},el('p',{className:'fr',textContent:F.length===1?`Movimento ${F[0].toLowerCase()} em ${n===1?'uma noite':'todas as noites'}`:top.length===1?`Movimento mais ${top[0].toLowerCase()==='médio'?'para o médio':top[0].toLowerCase()==='alto'?'para o alto':'para o fraco'}`:'Movimento variado'}),
+    el('div',{className:'faixam',ariaHidden:'true'},...F.map(f=>el('i',{className:'f'+(3-FLUXO.indexOf(f)),style:`flex:${fl[f]}`}))),
+    el('div',{className:'tm'},...FLUXO.map(f=>el('div',{},barras(f),el('b',{className:'num',textContent:fl[f]||0}),el('span',{textContent:`${(fl[f]||0)===1?'noite':'noites'}, ${f.toLowerCase()}`})))));
+};
 const comparativo=(C,de,ate,ant)=>{
   const K=C.linhas.filter(l=>l.x!=null),h=C.linhas.find(l=>l.x==null),nt=n=>`${n} ${n===1?'noite':'noites'}`;
   const G=[[1,'Piorou','r'],[-1,'Melhorou','g'],[0,'Ficou igual','']].map(([x,t,z])=>({x,t,z,l:K.filter(l=>l.x===x)})).filter(g=>g.l.length);
@@ -470,6 +478,7 @@ const comparativo=(C,de,ate,ant)=>{
   const col=(t,d,n)=>el('span',{},el('b',{textContent:t}),faixa(...d),el('br'),nt(n));
   return el('div',{className:'cp'},el('p',{className:'fr',textContent:(frase.length>1?frase.slice(0,-1).join(', ')+' e '+frase.at(-1):frase[0])+'.'}),
     el('div',{className:'li cab'},el('span'),col('Antes',[ant.de,ant.ate],C.na),col('Agora',[de,ate],C.nb)),
+    el('p',{className:'gr',textContent:'Noites por movimento'}),...FLUXO.map(f=>el('div',{className:'li'},el('span',{className:'mv'},barras(f),f),el('span',{className:'num',textContent:C.fa[f]||0}),el('span',{className:'num',textContent:C.fb[f]||0}))),
     ...G.flatMap(g=>[el('p',{className:'gr g'+g.x},g.z?sinal(g.z):null,g.t),...g.l.map(l=>el('div',{className:'li'},el('span',{textContent:l.t}),el('span',{className:'num',textContent:l.a}),el('span',{className:'num',textContent:l.b})))]),
     h?el('p',{className:'gr',textContent:'Horário médio'}):null,h?el('div',{className:'li'},el('span',{textContent:h.s==='Igual'?'Fechou no mesmo horário':`Fechou ${h.s}`}),el('span',{className:'num hr',textContent:h.a}),el('span',{className:'num hr',textContent:h.b})):null,
     C.na!==C.nb?el('p',{className:'hint',textContent:`São ${nt(C.na)} antes e ${nt(C.nb)} agora. Para ser justo, o resultado olha a média por noite, não só o total.`}):null);
@@ -479,12 +488,11 @@ const resumoPeriodo=(L,de,ate,falta,ant)=>{
   const aviso=(z,t,s,n,tags,lis)=>el('details',{},el('summary',{},el('div',{className:'l1'},el('span',{className:'num t-'+z,textContent:n}),z==='i'?ic('relogio'):sinal(z)),el('b',{textContent:t}),el('span',{className:'s',textContent:s}),tags.length?el('div',{className:'tags'},...tags.map(m=>el('em',{},m.z?sinal(m.z):m.i?ic(m.i):null,m.t))):null),el('ul',{},...lis));
   const ok=['Quebras','Desperdício produtos','Desperdício insumos','Produção baixa','Estoque crítico','Limpeza fora do padrão','Problemas'].filter(t=>!R.A.some(a=>a.t===t)).map(t=>({'Produção baixa':'produção','Estoque crítico':'estoque','Limpeza fora do padrão':'limpeza'})[t]||t.toLowerCase());
   return el('section',{className:'res'},el('h3',{className:'sec',textContent:'Resumo do período'}),
-    el('p',{className:'hint',style:'margin:-4px 0 12px',textContent:`${dia(de)} a ${dia(ate)}. Movimento: ${R.flu.join(', ')||'não informado'}.`}),
+    el('p',{className:'hint',style:'margin:-4px 0 12px',textContent:`${dia(de)} a ${dia(ate)}.`}),
+    cartaoMov(R.fl,L.length),
     el('div',{className:'bl'},falta.length?aviso('r','Noites sem fechamento','Ninguém salvou nessas noites',falta.length,[],falta.map(d=>el('li',{textContent:dia(d)}))):null,
     ...R.A.map(a=>aviso(a.z,a.t,a.s,a.n,a.m,a.l.map(([d,t])=>el('li',{},el('b',{textContent:dia(d)}),t))))),
     ok.length?el('p',{className:'bem'},sinal('g'),el('span',{},el('b',{textContent:'Em ordem: '}),ok.join(', ')+'.')):null,
-    el('h3',{className:'sec',textContent:'Produção do período'}),
-    R.P.length?el('div',{className:'bl'},...R.P.map(p=>aviso(p.z,p.t,p.s,p.n,[],p.l.map(([d,t])=>el('li',{},el('b',{textContent:dia(d)}),t))))):el('p',{className:'bem',textContent:'Nenhuma produção registrada no período.'}),
     el('h3',{className:'sec',textContent:'Comparado com o período anterior'}),
     C?comparativo(C,de,ate,ant):
       el('p',{className:'bem',textContent:ant.L?`Ainda não tem fechamentos de ${de2} para comparar.`:'Não deu para buscar o período anterior. Tente buscar de novo.'}),
@@ -510,26 +518,33 @@ const marcas=r=>{
   return M;
 };
 const nivel=r=>marcas(r)[0]?.[0]||'g';
+/* movimento em três barras: fraco 1, médio 2, alto 3 */
+const FLUXO=['Alto','Médio','Fraco'];
+const barras=f=>{const n=3-FLUXO.indexOf(f);return FLUXO.includes(f)?el('span',{className:'bx',ariaHidden:'true'},...[1,2,3].map(i=>el('i',{className:i<=n?'on':''}))):null};
+const movimento=f=>el('span',{className:'mv'},barras(f),FLUXO.includes(f)?`Movimento ${f.toLowerCase()}`:'Movimento não informado');
+/* quanto foi produzido na noite: é informação, não muda a cor */
+const producao=r=>{const n=k=>String(r[k]||'').split(/\n|;/).filter(x=>x.trim()).length,a=n('prod_ok'),b=n('prod_iniciada');return [a&&['g',a===1?'1 produção feita':`${a} produções feitas`],b&&['i',b===1?'1 produção iniciada':`${b} produções iniciadas`]].filter(Boolean)};
 const quadro=(L,falta,de,ate,ve)=>{
   const D=[],hoje=expediente();for(let d=de<INICIO?INICIO:de;d<=ate;d=soma(d,1))D.push(d);
   const R=contaResumo(L),g=el('div',{className:'noites'},...D.map(d=>{
     const rs=L.filter(x=>x.data===d),r=rs[0],n=r?nivel(r):falta.includes(d)?'x':'h',[a,m,x]=d.split('-').map(Number);
-    return el('button',{type:'button',className:'n-'+n,'data-d':d,'aria-pressed':'false',ariaLabel:`${dia(d)}: ${n==='h'?(d===hoje?'ainda aberta':'sem registro'):FORMA[n][0]}${r?.hora?', fechou às '+r.hora:''}`,disabled:!r,onclick(){for(const b of g.children)b.setAttribute('aria-pressed',b===this);ve(rs)}},
-      new Date(a,m-1,x).toLocaleDateString('pt-BR',{weekday:'short'}).slice(0,3),el('b',{textContent:x}),n==='h'?null:sinal(n),el('span',{className:'h',textContent:r?.hora||''}))}));
+    return el('button',{type:'button',className:'n-'+n,'data-d':d,'aria-pressed':'false',ariaLabel:`${dia(d)}: ${n==='h'?(d===hoje?'ainda aberta':'sem registro'):FORMA[n][0]}${r?.hora?', fechou às '+r.hora:''}${r?.fluxo?', movimento '+r.fluxo.toLowerCase():''}`,disabled:!r,onclick(){for(const b of g.children)b.setAttribute('aria-pressed',b===this);ve(rs)}},
+      new Date(a,m-1,x).toLocaleDateString('pt-BR',{weekday:'short'}).slice(0,3),el('b',{textContent:x}),n==='h'?null:sinal(n),el('span',{className:'h',textContent:r?.hora||''}),r?barras(r.fluxo):null)}));
   return el('div',{},el('h3',{className:'sec',textContent:'Noite por noite'}),el('p',{className:'hint',style:'margin:-4px 0 12px',textContent:'Toque numa noite para ver como foi.'}),
     el('div',{className:'mare'},R.media?el('div',{className:'tres'},...[['Mais cedo',R.cedo.h],['Média',R.media],['Mais tarde',R.tarde.h]].map(([t,v])=>el('div',{},el('b',{textContent:v}),t))):null,g),
-    el('div',{className:'leg'},...['r','y','g','x'].map(n=>el('span',{},sinal(n),FORMA[n][0]))));
+    el('div',{className:'leg'},...['r','y','g','x'].map(n=>el('span',{},sinal(n),FORMA[n][0])),el('span',{},barras('Alto'),'Movimento: 3 barras alto, 2 médio, 1 fraco')));
 };
 /* lista de todos os fechamentos, fechada até tocar */
 const listaTodos=(L,ir)=>{
-  const c=el('div',{className:'todos',hidden:true},...L.map(r=>el('button',{type:'button',onclick(){ir(r)}},sinal(nivel(r)),el('span',{},el('b',{textContent:dia(r.data)}),el('span',{className:'s',textContent:`${r.responsavel||'Sem nome'}, movimento ${String(r.fluxo||'não informado').toLowerCase()}`}),el('span',{className:'tags'},...marcas(r).map(([n,t])=>el('em',{className:'t-'+n,textContent:t})))),el('strong',{textContent:r.hora||''}))));
+  const c=el('div',{className:'todos',hidden:true},...L.map(r=>el('button',{type:'button',onclick(){ir(r)}},sinal(nivel(r)),el('span',{},el('b',{textContent:dia(r.data)}),el('span',{className:'s',textContent:r.responsavel||'Sem nome'}),movimento(r.fluxo),el('span',{className:'tags'},...marcas(r).map(([n,t])=>el('em',{className:'t-'+n,textContent:t})))),el('strong',{textContent:r.hora||''}))));
   const nome=()=>c.hidden?`Ver todos os fechamentos (${L.length})`:'Esconder a lista';
   const b=el('button',{type:'button',className:'vt','aria-expanded':'false',textContent:nome(),onclick(){c.hidden=!c.hidden;b.setAttribute('aria-expanded',!c.hidden);b.textContent=nome()}});
   return el('div',{},b,c);
 };
 const item=r=>{
-  const caixa=el('article',{className:'noite'},el('div',{className:'topo'},sinal(nivel(r)),el('div',{},el('b',{textContent:br(r.data)}),el('span',{className:'s',textContent:`${r.responsavel||'Sem nome'}, movimento ${String(r.fluxo||'não informado').toLowerCase()}`})),el('strong',{textContent:r.hora||''})),
-    el('div',{className:'tags',style:'margin-top:10px'},...marcas(r).map(([n,t])=>el('em',{className:'t-'+n},sinal(n),t))));
+  const caixa=el('article',{className:'noite'},el('div',{className:'topo'},sinal(nivel(r)),el('div',{},el('b',{textContent:br(r.data)}),el('span',{className:'s',textContent:r.responsavel||'Sem nome'})),el('strong',{textContent:r.hora||''})),
+    el('div',{className:'mvg'},movimento(r.fluxo)),
+    el('div',{className:'tags',style:'margin-top:12px'},...marcas(r).map(([n,t])=>el('em',{className:'t-'+n},sinal(n),t)),...producao(r).map(([n,t])=>el('em',{className:'t-'+n},n==='i'?ic('relogio'):sinal(n),t))));
   const corr=el('button',{type:'button',textContent:'Corrigir'}),abre=()=>{const {id,nada,fotos,semFoto,corrigidoEm,...c}=r;salvo=null;
     S={step:0,id,edit:true,r:JSON.parse(JSON.stringify(c)),nada:{...nada},semFoto:{...semFoto},fotos:Object.fromEntries(Object.entries(fotos||{}).map(([k,v])=>[k,[...v]]))};guarda();aba('form');desenha();scrollTo(0,0)};
   corr.onclick=()=>comSenha(linha,()=>{if(vazio())abre();else{doisToques(corr,'Tem um rascunho aberto. Toque para trocar',abre);corr.click()}});
