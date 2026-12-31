@@ -99,6 +99,7 @@ nav button[aria-pressed=true]{color:#14324b}.pass i.f{background:#7cc4f5}
 .cm{background:var(--card);border-radius:20px;padding:16px 18px;margin-bottom:10px}.cm .fr{margin:0 0 12px;font-weight:700;font-size:19px}.faixam{display:flex;gap:3px;height:16px}.faixam i{border-radius:4px;background:var(--azul)}.faixam .f2{opacity:.62}.faixam .f1{opacity:.32}
 .tm{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:14px}.tm>div{display:grid;grid-template-columns:auto 1fr;align-items:center;gap:2px 8px}.tm .bx{color:var(--azul)}.tm .num{font-size:30px;line-height:1}.tm span:last-child{grid-column:1/-1;color:var(--soft);font-size:14.5px}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+.zap{display:grid;place-items:center;min-height:58px;margin-top:18px;padding:12px 18px;border-radius:99px;background:#0b7a43;color:#fff;font-weight:700;font-size:18px;text-decoration:none}.zap:focus-visible{outline:3px solid var(--azul);outline-offset:3px}
 </style>
 </head>
 <body>
@@ -307,7 +308,7 @@ const desenha=()=>{
   $('pass').replaceChildren(...PASSOS.map((_,i)=>el('i',{className:salvo||i<=S.step?'f':''})));$('navs').hidden=!!salvo;$('volta').hidden=!S.step;$('limpa').hidden=!!salvo;
   $('vai').textContent=p.rev?(S.edit?'Salvar correção':'Salvar registro'):'Avançar';
   if(salvo){card.replaceChildren(el('div',{className:'tit'},sinal('g'),el('h2',{textContent:'Fechamento registrado, maré em paz.'})),el('p',{textContent:`${br(salvo.data)}, por ${salvo.responsavel}.`}),
-    el('div',{className:'row'},copiar(salvo),el('button',{type:'button',textContent:'Novo fechamento',onclick(){salvo=null;S=novo();desenha()}})));return}
+    mandarZap(salvo),el('p',{className:'hint',style:'text-align:center;margin:10px 0 18px',textContent:'O WhatsApp abre com o texto pronto. Escolha o grupo e envie.'}),el('div',{className:'row'},copiar(salvo),el('button',{type:'button',textContent:'Novo fechamento',onclick(){salvo=null;S=novo();desenha()}})));return}
   const f=[titulo(String(S.step+1),p.t)];
   if(p.rev)f.push(resumo(registro()),el('p',{},copiar(null)));
   if(p.nada)f.push(el('label',{className:'check'},el('input',{type:'checkbox',id:'nada',checked:!!S.nada[p.k],onchange(){S.nada[p.k]=this.checked;guarda();erro('');mostraFoto()}}),p.nada));
@@ -354,6 +355,9 @@ const copiarTexto=(pega,nome)=>el('button',{type:'button',textContent:nome,async
   setTimeout(()=>this.textContent=nome,2500)}});
 const copiar=r=>copiarTexto(()=>zap(r||registro()),'Copiar para o WhatsApp');
 
+/* abre o WhatsApp com o texto pronto; quem envia escolhe a conversa */
+const mandarZap=r=>el('a',{className:'zap',href:'https://api.whatsapp.com/send?text='+encodeURIComponent(zap(r)),target:'_blank',rel:'noopener',textContent:'Enviar no WhatsApp'});
+
 const salvar=async()=>{
   if(salvando)return;
   for(let i=0;i<PASSOS.length;i++){const m=valida(PASSOS[i]);if(m){S.step=i;desenha();erro(m);return}}
@@ -361,7 +365,7 @@ const salvar=async()=>{
   let falha='';const r=registro();
   try{r.id=S.id;if(S.edit)r.corrigidoEm=new Date().toISOString();
     await api('salvar',{p_dados:r,p_senha:S.edit?senha:''});
-    salvo=r;S=novo();limpo();try{localStorage.removeItem(RASC)}catch{}
+    salvo=r;if(r.data===expediente(1))$('falta-ontem').hidden=true;S=novo();limpo();try{localStorage.removeItem(RASC)}catch{}
   }catch(e){falha=e?.message||'erro desconhecido'}
   salvando=false;$('vai').disabled=$('volta').disabled=$('limpa').disabled=false;desenha();
   if(falha)erro(`Não salvou: ${falha}. O que você preencheu continua aqui. Tente de novo ou copie o resumo pro WhatsApp.`);
