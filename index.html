@@ -156,7 +156,7 @@ const TRACO={
  camera:'<path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2h3l2-3h6l2 3h3a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/>',imagem:'<rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/>',repete:'<path d="M17 2l4 4-4 4M3 11V9a3 3 0 0 1 3-3h15M7 22l-4-4 4-4M21 13v2a3 3 0 0 1-3 3H3"/>',
  sol:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',lua:'<path d="M21 12.8A9 9 0 1 1 11.2 3 7 7 0 0 0 21 12.8z"/>'};
 /* sinais: a forma também muda, para quem não distingue as cores */
-const FORMA={r:['Resolver','<path fill="#cf2a20" stroke="#fff" stroke-width="1.6" d="M8 2h8l6 6v8l-6 6H8l-6-6V8z"/><path stroke="#fff" stroke-width="2.8" stroke-linecap="round" d="M12 7v6M12 17v.01"/>'],
+const FORMA={r:['Grave','<path fill="#cf2a20" stroke="#fff" stroke-width="1.6" d="M8 2h8l6 6v8l-6 6H8l-6-6V8z"/><path stroke="#fff" stroke-width="2.8" stroke-linecap="round" d="M12 7v6M12 17v.01"/>'],
  y:['Atenção','<path fill="#f5b400" stroke="#241a00" stroke-width="1.6" stroke-linejoin="round" d="M12 2 23 21H1z"/><path stroke="#241a00" stroke-width="2.6" stroke-linecap="round" d="M12 9v5M12 17.6v.01"/>'],
  g:['Em ordem','<circle cx="12" cy="12" r="10.2" fill="#1b8450" stroke="#fff" stroke-width="1.6"/><path fill="none" stroke="#fff" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" d="m7 12.5 3.5 3.5L17 9"/>'],
  x:['Sem fechamento','<circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2.4" stroke-dasharray="4 3"/><path stroke="currentColor" stroke-width="2.6" stroke-linecap="round" d="M8 12h8"/>']};
@@ -461,7 +461,7 @@ const zapNivel=t=>t.replace(/^(Abaixo do padrão|Baixo|Acabou): /gm,(x,n)=>({Bai
 const zapLista=l=>l.map(([d,t])=>`▪️ ${dia(d)}: ${zapNivel(t).replace(/\n/g,', ')}`).join('\n');
 const zapResumo=(L,R,de,ate,falta,C,ant)=>`📊 *RESUMO DOS FECHAMENTOS — BEIJUPIRÁ*\n📅 ${dia(de)} a ${dia(ate)}\n🗒️ ${L.length} ${L.length===1?'fechamento':'fechamentos'}\n\n🌊 *Movimento*\n${FLUXO.filter(f=>R.fl[f]).map(f=>`▪️ ${f}: ${R.fl[f]} ${R.fl[f]===1?'noite':'noites'} (${L.filter(r=>r.fluxo===f).map(r=>dia(r.data)).join('; ')})`).join('\n')||'▪️ Não informado'}\n`
   +(falta.length?`\n📭 *Noites sem fechamento*\n${falta.map(d=>'▪️ '+dia(d)).join('\n')}\n`:'')
-  +['r','y'].map(z=>{const A=R.A.filter(a=>a.z===z);return A.length?`\n${z==='r'?'🔴 *RESOLVER*':'🟡 *ATENÇÃO*'}\n`+A.map(a=>`\n${EMO[a.t]} *${a.t}* (${a.s})\n${a.m.length?a.m.map(m=>m.i?`${EMO[m.i]} ${m.t}`:zapNivel(m.t)).join(', ')+'\n':''}${zapLista(a.l)}\n`).join(''):''}).join('')
+  +['r','y'].map(z=>{const A=R.A.filter(a=>a.z===z);return A.length?`\n${z==='r'?'🔴 *GRAVE*':'🟡 *ATENÇÃO*'}\n`+A.map(a=>`\n${EMO[a.t]} *${a.t}* (${a.s})\n${a.m.length?a.m.map(m=>m.i?`${EMO[m.i]} ${m.t}`:zapNivel(m.t)).join(', ')+'\n':''}${zapLista(a.l)}\n`).join(''):''}).join('')
   +(R.A.length||falta.length?'':'\n🟢 Tudo em ordem no período.\n')
   +(C?`\n📈 *Comparado com ${dia(ant.de)} a ${dia(ant.ate)}* (${C.na} ${C.na===1?'fechamento':'fechamentos'})\n🌊 Movimento: ${FLUXO.map(f=>`${f.toLowerCase()} ${C.fa[f]||0} → ${C.fb[f]||0}`).join(', ')}\n${C.linhas.map(l=>`${EMO[l.t]} ${l.t}: ${l.a} → ${l.b} ${l.x==null?`(${l.s.toLowerCase()})`:({'1':'🔴 piorou','-1':'🟢 melhorou','0':'⚪ igual'})[l.x]}`).join('\n')}\n`:'')
   +`\n🌙 *Horário de fechamento*\n${R.media?`Média ${R.media}, mais cedo ${R.cedo.h}, mais tarde ${R.tarde.h}\n`:''}${R.H.map(x=>`▪️ ${dia(x.d)}: ${x.h||'não informado'}`).join('\n')}`;
