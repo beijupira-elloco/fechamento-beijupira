@@ -43,12 +43,14 @@ textarea{display:block;min-height:70px;resize:vertical}::placeholder{color:var(-
 .pics button{width:100%;min-height:44px;border:0;padding:4px;font-size:13px;color:var(--bad)}
 .msg{margin:0 0 16px;padding:11px 14px;border-radius:10px;font-size:13.5px;color:var(--bad);background:var(--badbg);border:1px solid var(--badln)}.msg.ok{color:var(--ok);background:var(--okbg);border-color:var(--ok)}.card .msg{margin:16px 0 0}
 .rev{margin:0}.rev>div{padding:9px 0;border-bottom:1px dashed var(--dash);overflow-wrap:anywhere}.rev dt{display:inline;font-weight:600;color:var(--link)}.rev dd{display:inline;margin:0 0 0 4px;white-space:pre-wrap}.rev dd.pics{display:flex;margin:10px 0 4px}
+.rev .falta{display:block;margin:4px 0 0;font-size:13px;color:var(--bad)}
 .plain{display:block;width:100%;border:0;margin-top:10px;font-size:13px;font-weight:500}
 .pe{text-align:center;margin:14px 0 0;font:11.5px 'JetBrains Mono',monospace;color:var(--soft);opacity:.8}
 details.card{padding:0}details.card>div{padding:0 18px 18px}summary{padding:16px 18px;cursor:pointer;font-weight:600}summary span{display:block;font-weight:400;font-size:13px;color:var(--soft)}
 #saida{scroll-margin-top:16px}
 .it{border-bottom:1px dashed var(--dash);padding-bottom:16px}
 .mot{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.mot button{display:grid;justify-items:center;gap:3px;min-height:66px;padding:8px 2px;border-radius:10px;background:var(--field);font-size:12px;line-height:1.2}.mot b{font-size:21px;font-weight:400}
+.q4{grid-template-columns:repeat(4,minmax(0,1fr))}@media(max-width:360px){.q4{grid-template-columns:1fr 1fr}}.baixa{min-height:48px;field-sizing:content}
 .mot [aria-pressed=true]{color:var(--link);border-color:var(--b1);box-shadow:inset 0 0 0 1px var(--b1)}
 .qt{display:grid;grid-template-columns:52px 84px 52px;gap:8px}.qt button{padding:0;font-size:21px;background:var(--field);border-radius:10px}.qt input{text-align:center}
 .tira{border:0;padding:4px 0;margin-top:6px;font-size:13px;color:var(--bad)}.mais{width:100%;margin-top:14px;border-style:dashed;color:var(--link)}
@@ -99,12 +101,12 @@ const PASSOS = [
   v:s=>!s.data?'Escolha a data do expediente':!s.responsavel?.trim()?'Digite o nome do responsável para continuar':''},
  {n:'1', t:'Movimento', e:'🌊', c:[{k:'fluxo',l:'Fluxo',tipo:'lista',o:['Fraco','Médio','Alto']}]},
  {n:'2', t:'Quebras', e:'💥', nada:'Sem quebras hoje', k:'quebras', c:[{k:'quebras',l:'Item quebrado',tipo:'itens',p:'Copo americano alto',mot:[['💥','Acidente'],['🚫','Uso indevido'],['🕰️','Desgaste']]}], foto:'Foto do item quebrado (comprovante)'},
- {n:'3', t:'Desperdício — produtos', b:'Desperdício produtos', e:'🍹', nada:'Sem desperdício de produtos hoje', k:'desp_produtos', c:[{k:'desp_produtos',l:'Produto desperdiçado',tipo:'itens',p:'Caipirinha de limão',mot:[['❌','Erro'],['📅','Validade'],['🙋','Cliente']]}], foto:'Foto do produto desperdiçado (comprovante)'},
+ {n:'3', t:'Desperdício — produtos', b:'Desperdício produtos', e:'🍹', nada:'Sem desperdício de produtos hoje', k:'desp_produtos', c:[{k:'desp_produtos',l:'Produto desperdiçado',tipo:'itens',p:'Caipirinha de limão',mot:[['❌','Erro'],['📅','Validade'],['🙋','Cliente'],['📦','Avaria']]}], foto:'Foto do produto desperdiçado (comprovante)'},
  {n:'4', t:'Desperdício — insumos', b:'Desperdício insumos', e:'🍋', nada:'Sem desperdício de insumos hoje', k:'desp_insumos', c:[{k:'desp_insumos',l:'Insumo desperdiçado',tipo:'itens',livre:'6 unidades',p:'Limão',mot:[['🥀','Passado'],['📦','Excesso'],['❄️','Armazenamento']]}], foto:'Foto do insumo desperdiçado (comprovante)'},
  {n:'5', t:'Produção OK', e:'✅', c:[{k:'prod_ok',l:'Item — quantidade',tipo:'area',p:'Xarope de gengibre – 2L'}]},
  {n:'6', t:'Produção iniciada', e:'⏳', c:[{k:'prod_iniciada',l:'Item — o que falta',tipo:'area',p:'Xarope de hortelã – falta coar e engarrafar'}]},
- {n:'7', t:'Produção baixa', e:'📉', c:[{k:'prod_baixa',l:'Baixo / acabou / abaixo do padrão',tipo:'area',p:'Baixo: gelo\nAcabou: limão'}]},
- {n:'8', t:'Estoque crítico', e:'🚨', c:[{k:'estoque',l:'Item baixo / item acabou',tipo:'area',p:'Item baixo: água tônica\nItem acabou: gin nacional'}]},
+ {n:'7', t:'Produção baixa', e:'📉', c:[{k:'prod_baixa',l:'Produção baixa',tipo:'listas',p:['Espuma de gengibre','Xarope de tamarindo','Suco de limão']}]},
+ {n:'8', t:'Estoque crítico', e:'🚨', c:[{k:'estoque',l:'Estoque crítico',tipo:'listas',p:['Água tônica','Gin nacional','Hortelã']}]},
  {n:'9', t:'Limpeza / organização', e:'🧽', k:'limpeza', c:[{k:'fora_padrao',l:'Algo fora do padrão?',tipo:'opts',o:['Sim','Não']},{k:'limpeza_obs',l:'Observação (opcional)',p:'Câmara fria precisa de limpeza'}], foto:'Foto (opcional)', fotoLivre:true, fotoSe:s=>s.fora_padrao==='Sim',
   v:s=>s.fora_padrao?'':'Selecione "Sim" ou "Não" para continuar'},
  {n:'10', t:'Observações operacionais', b:'Observações', e:'📝', c:[{k:'atencao',l:'⚠️ Atenção',p:'Torneira de chopp pingando'},{k:'problema',l:'⛔ Problema',p:'Máquina de gelo com ruído estranho'},{k:'sugestao',l:'💡 Sugestão',p:'Comprar mais baldes de gelo pro fds'}]},
@@ -117,11 +119,11 @@ const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+Stri
 /* antes das 6h ainda conta como a noite anterior */
 const expediente=(menos=0)=>{const d=new Date();if(d.getHours()<6)d.setDate(d.getDate()-1);d.setDate(d.getDate()-menos);return iso(d)};
 const br=d=>{const [a,m,x]=String(d||'').split('-').map(Number);return a?new Date(a,m-1,x).toLocaleDateString('pt-BR',{weekday:'short',day:'2-digit',month:'2-digit',year:'numeric'}):'sem data'};
-const novo=()=>({step:0,id:Date.now().toString(36)+Math.random().toString(36).slice(2,8),r:{data:expediente(),fluxo:'Médio'},nada:{},fotos:{}});
+const novo=()=>({step:0,id:Date.now().toString(36)+Math.random().toString(36).slice(2,8),r:{data:expediente(),fluxo:'Médio'},nada:{},fotos:{},semFoto:{}});
 let S=novo(), enviando=0, salvando=false, salvo=null;
 
 const guarda=()=>{try{localStorage.setItem(RASC,JSON.stringify(S))}catch{}};
-const vazio=()=>{const n=novo().r;return S.step===0&&!S.edit&&!Object.keys(S.r).some(k=>k!=='itens'&&!(k in n)&&S.r[k])};
+const vazio=()=>{const n=novo().r;return S.step===0&&!S.edit&&!Object.keys(S.r).some(k=>k!=='itens'&&k!=='listas'&&!(k in n)&&S.r[k])};
 const erro=m=>{$('erro').textContent=m||'';$('erro').hidden=!m};
 
 const B=window.BANCO||{},URLB=String(B.url||'').trim().replace(/\/(rest\/v1\/?)?$/,''),CH=String(B.chave||'').trim();
@@ -160,6 +162,7 @@ const imagem=(id,alt)=>{
 const desenhaFotos=k=>{
   const g=$('pics-'+k);if(!g)return;
   g.replaceChildren(...(S.fotos[k]||[]).map((id,i)=>el('div',{},imagem(id,'Foto '+(i+1)),el('button',{type:'button',textContent:'Remover',onclick(){S.fotos[k]=S.fotos[k].filter(x=>x!==id);guarda();desenhaFotos(k)}}))));
+  if($('sem-foto'))$('sem-foto').hidden=!!S.fotos[k]?.length;
   if(enviando)g.append(el('p',{className:'hint',textContent:'Enviando foto…'}));
 };
 
@@ -168,10 +171,31 @@ const desenhaFotos=k=>{
 const itensDe=(r,c)=>{
   if(Array.isArray(r.itens?.[c.k]))return r.itens[c.k];
   return String(r[c.k]||'').split('\n').map(x=>x.trim()).filter(Boolean).map(x=>{
-    const p=x.split(/\s*[–—]\s*|\s+-\s+/).filter(Boolean),at=p.findIndex((y,i)=>i&&c.mot.some(m=>y.toLowerCase().includes(m[1].toLowerCase())));
+    const p=x.split(/\s*[–—]\s*|\s*-\s+|\s+-\s*/).filter(Boolean),at=p.findIndex((y,i)=>i&&c.mot.some(m=>y.toLowerCase().includes(m[1].toLowerCase())));
     if(at<0)return {i:x,m:'',q:c.livre?'':'1'};
     const m=c.mot.find(m=>p[at].toLowerCase().includes(m[1].toLowerCase()))[1],q=p.slice(at+1).join(' – ');
     return {i:p.slice(0,at).join(' – '),m,q:c.livre?q:String(parseInt(q)||1)}});
+};
+/* ===== listas de baixo, acabou e abaixo do padrão ===== */
+const NIVEL=[['🟡','Baixo'],['🔴','Acabou'],['🟠','Abaixo do padrão']];
+const separa=t=>String(t||'').split(/\n|;|,\s+/).map(x=>x.trim()).filter(Boolean);
+/* lê também os textos antigos, em que o título valia para as linhas de baixo */
+const listasDe=(r,c)=>{
+  if(r.listas?.[c.k])return r.listas[c.k];
+  const o={};let n='Baixo';
+  for(let x of String(r[c.k]||'').split('\n')){
+    const m=/^\s*(?:item\s+)?(baixo|acabou|abaixo do padr[aã]o)\s*:\s*/i.exec(x);
+    if(m){n=/^acabou/i.test(m[1])?'Acabou':/^abaixo/i.test(m[1])?'Abaixo do padrão':'Baixo';x=x.slice(m[0].length)}
+    if(x.trim())o[n]=(o[n]?o[n]+'\n':'')+x.trim();
+  }
+  return o;
+};
+const textoListas=(o,emo)=>NIVEL.filter(n=>separa(o[n[1]]).length).map(n=>`${emo?n[0]+' ':''}${n[1]}: ${separa(o[n[1]]).join(', ')}`).join('\n');
+const valor=(r,c)=>c.tipo==='listas'?textoListas(listasDe(r,c),true):r[c.k];
+const campoListas=c=>{
+  const o=(S.r.listas??={})[c.k]={...listasDe(S.r,c)};
+  return [...NIVEL.flatMap(([e,n],i)=>{const id=`f-${c.k}-${i}`,a=el('textarea',{id,className:'baixa',placeholder:c.p[i],oninput(){o[n]=a.value;S.r[c.k]=textoListas(o);guarda();erro('')}});a.value=o[n]||'';
+    return [el('label',{htmlFor:id,textContent:e+' '+n}),a]}),el('p',{className:'hint',textContent:'Um item por linha. Deixe vazio o que não tiver.'})];
 };
 const textoItens=L=>L.filter(x=>x.i.trim()).map(x=>[x.i.trim(),x.m,String(x.q||'').trim()].filter(Boolean).join(' – ')).join('\n');
 const campoItens=c=>{
@@ -182,7 +206,7 @@ const campoItens=c=>{
   const pinta=foco=>{
     caixa.replaceChildren(...L.map((x,n)=>{
       const id=`f-${c.k}-${n}`,nome=el('input',{id,placeholder:c.p,autocomplete:'off',value:x.i,oninput(){x.i=nome.value;põe()}});
-      const mot=el('div',{className:'mot',role:'group','aria-label':'Motivo'},...c.mot.map(([e,t])=>el('button',{type:'button','data-m':t,'aria-pressed':String(x.m===t),onclick(){x.m=t;for(const b of mot.children)b.setAttribute('aria-pressed',b===this);põe()}},el('b',{textContent:e,'aria-hidden':'true'}),t)));
+      const mot=el('div',{className:'mot'+(c.mot.length===4?' q4':''),role:'group','aria-label':'Motivo'},...c.mot.map(([e,t])=>el('button',{type:'button','data-m':t,'aria-pressed':String(x.m===t),onclick(){x.m=t;for(const b of mot.children)b.setAttribute('aria-pressed',b===this);põe()}},el('b',{textContent:e,'aria-hidden':'true'}),t)));
       const q=el('input',{id:id+'-q',autocomplete:'off',value:x.q,placeholder:c.livre||'1',oninput(){x.q=q.value;põe()}});
       if(!c.livre){q.inputMode='numeric';q.onblur=()=>{x.q=q.value=String(Math.max(1,parseInt(q.value)||1));põe()}}
       const soma=d=>()=>{x.q=q.value=String(Math.max(1,(parseInt(q.value)||1)+d));põe()};
@@ -204,6 +228,7 @@ const campo=c=>{
     return [el('span',{className:'lab',textContent:c.l}),g];
   }
   if(c.tipo==='itens')return campoItens(c);
+  if(c.tipo==='listas')return campoListas(c);
   if(c.tipo==='lista'){
     const q=el('select',{id,onchange(){põe(q.value)}},...c.o.map(o=>el('option',{value:o,textContent:o})));q.value=S.r[c.k]||c.o[0];
     return [el('label',{htmlFor:id,textContent:c.l}),q];
@@ -230,7 +255,7 @@ const desenha=()=>{
   const campos=el('div',{id:'area-campos'},...p.c.flatMap(campo).filter(Boolean));
   p.soFoto?f.splice(1,0,campos):f.push(campos);
   if(p.foto){const bt=(t,cap)=>el('label',{className:'pick'},t,el('input',Object.assign({type:'file',accept:'image/*',multiple:!cap,'aria-label':t.slice(3).trim(),onchange(){const a=[...this.files];this.value='';if(a.length)sobe(p.k,a)}},cap?{capture:'environment'}:{})));
-    f.push(el('div',{id:'area-foto'},el('span',{className:'lab',textContent:p.foto}),el('div',{className:'fotos'},bt('📷 Tirar foto',true),bt('🖼️ Galeria')),el('div',{className:'pics',id:'pics-'+p.k})))}
+    f.push(el('div',{id:'area-foto'},el('span',{className:'lab',textContent:p.foto}),el('div',{className:'fotos'},bt('📷 Tirar foto',true),bt('🖼️ Galeria')),el('div',{className:'pics',id:'pics-'+p.k}),p.nada&&!p.soFoto?el('label',{className:'check',id:'sem-foto'},el('input',{type:'checkbox',checked:!!S.semFoto[p.k],onchange(){S.semFoto[p.k]=this.checked;guarda();erro('')}}),'Esqueci de tirar a foto'):null))}
   card.replaceChildren(...f);if(p.foto)desenhaFotos(p.k);mostraFoto();
 };
 const valida=p=>{
@@ -242,23 +267,24 @@ const valida=p=>{
     if(!L.length)return `Escreva o item ou marque "${p.nada}"`;
     const x=L.find(x=>!x.i.trim()||!x.m);if(x)return x.i.trim()?`Escolha o motivo de "${x.i.trim()}"`:'Falta escrever o nome do item';
   }
-  if(p.foto&&!p.fotoLivre&&!fora&&!n&&(!p.fotoSe||p.fotoSe(S.r))&&!S.fotos[p.k]?.length)return p.nada?`Anexe ao menos uma foto para continuar (ou marque "${p.nada}")`:'Anexe a foto para continuar';
+  if(p.foto&&!p.fotoLivre&&!fora&&!n&&(!p.fotoSe||p.fotoSe(S.r))&&!S.fotos[p.k]?.length&&!S.semFoto[p.k])return p.nada?(p.soFoto?`Anexe ao menos uma foto para continuar (ou marque "${p.nada}")`:'Anexe ao menos uma foto (ou marque "Esqueci de tirar a foto")'):'Anexe a foto para continuar';
   return '';
 };
 const registro=()=>{
-  const r={...S.r,itens:{}},fotos={};
-  for(const p of PASSOS)if(p.k){const n=S.nada[p.k];if(p.nada&&!p.soFoto){const L=n?[]:itensDe(S.r,p.c[0]).filter(x=>x.i.trim()).map(x=>({i:x.i.trim(),m:x.m,q:String(x.q||'').trim()}));r[p.k]=textoItens(L);if(L.length)r.itens[p.k]=L}if(!n&&(!p.fotoSe||p.fotoSe(S.r))&&S.fotos[p.k]?.length)fotos[p.k]=S.fotos[p.k]}
-  return {...r,responsavel:(r.responsavel||'').trim(),nada:{...S.nada},fotos};
+  const r={...S.r,itens:{},listas:{}},fotos={},semFoto={};
+  for(const p of PASSOS)if(p.k){const n=S.nada[p.k];if(p.nada&&!p.soFoto){const L=n?[]:itensDe(S.r,p.c[0]).filter(x=>x.i.trim()).map(x=>({i:x.i.trim(),m:x.m,q:String(x.q||'').trim()}));r[p.k]=textoItens(L);if(L.length)r.itens[p.k]=L}if(!n&&(!p.fotoSe||p.fotoSe(S.r))&&S.fotos[p.k]?.length)fotos[p.k]=S.fotos[p.k];else if(p.nada&&!p.soFoto&&!n&&S.semFoto[p.k])semFoto[p.k]=true}
+  for(const p of PASSOS)for(const c of p.c)if(c.tipo==='listas'){const o=listasDe(S.r,c);r[c.k]=textoListas(o);if(r[c.k])r.listas[c.k]=o}
+  return {...r,responsavel:(r.responsavel||'').trim(),nada:{...S.nada},fotos,semFoto};
 };
 const linhas=r=>PASSOS.filter(p=>p.e).map(p=>{
   const nada=p.nada&&!p.soFoto&&r.nada?.[p.k];
-  const t=nada?p.nada:p.c.filter(c=>r[c.k]).map(c=>p.c.length>1?`${c.l.replace(' (opcional)','')}${c.l.endsWith('?')?'':':'} ${r[c.k]}`:c.tipo==='time'?`Bar fechado às ${r[c.k]}`:String(r[c.k])).join('\n');
-  return {p,t:t.trim()||'Nada informado'}});
+  const t=nada?p.nada:p.c.filter(c=>valor(r,c)).map(c=>p.c.length>1?`${c.l.replace(' (opcional)','')}${c.l.endsWith('?')?'':':'} ${r[c.k]}`:c.tipo==='time'?`Bar fechado às ${r[c.k]}`:String(valor(r,c))).join('\n');
+  return {p,t:(t.trim()||'Nada informado')+(r.semFoto?.[p.k]?'\n📷 Sem foto':'')}});
 const resumo=r=>{
-  const par=(t,v,k)=>{const f=r.fotos?.[k]||[];return el('div',{},el('dt',{textContent:t+(t.endsWith('?')?'':':')}),el('dd',{textContent:v||'–'}),f.length?el('dd',{className:'pics'},...f.map(id=>imagem(id,'Foto: '+t))):null)};
+  const par=(t,v,k)=>{const f=r.fotos?.[k]||[];return el('div',{},el('dt',{textContent:t+(t.endsWith('?')?'':':')}),el('dd',{textContent:v||'–'}),f.length?el('dd',{className:'pics'},...f.map(id=>imagem(id,'Foto: '+t))):r.semFoto?.[k]?el('dd',{className:'falta',textContent:'📷 Sem foto'}):null)};
   return el('dl',{className:'rev'},par('Data',br(r.data)),par('Responsável',r.responsavel),
     ...PASSOS.filter(p=>p.e).flatMap(p=>p.nada&&!p.soFoto?[par(p.b||p.t,r.nada?.[p.k]?p.nada:r[p.k],p.k)]
-      :p.c.map((c,i)=>par(p.c.length>1||c.tipo==='time'?(c.k==='limpeza_obs'?'Observação limpeza':c.k==='fora_padrao'?'Limpeza fora do padrão':c.l):c.tipo==='lista'?c.l:p.t,r[c.k],i?'':p.k))))};
+      :p.c.map((c,i)=>par(p.c.length>1||c.tipo==='time'?(c.k==='limpeza_obs'?'Observação limpeza':c.k==='fora_padrao'?'Limpeza fora do padrão':c.l):c.tipo==='lista'?c.l:p.t,c.tipo==='listas'&&valor(r,c)?'\n'+valor(r,c):r[c.k],i?'':p.k))))};
 const zap=r=>`📋 *FECHAMENTO DO BAR — BEIJUPIRÁ*\n📅 ${br(r.data)}\n👤 ${r.responsavel}\n`+linhas(r).map(({p,t})=>`\n${p.e} *${p.t}*\n${t}`).join('\n');
 const copiarTexto=(pega,nome)=>el('button',{type:'button',textContent:nome,async onclick(){
   const t=pega();
@@ -323,7 +349,16 @@ const contaResumo=L=>{
   }
   const simples=(e,t,f,g)=>{const R=L.filter(f);if(R.length)A.push({e,t,n:R.length,s:'em '+noites(R.length),m:[],l:R.map(r=>[r.data,g(r)])})};
   simples('🧽','Limpeza fora do padrão',r=>r.fora_padrao==='Sim',r=>r.limpeza_obs||'Sem observação');
-  simples('🚨','Estoque crítico',r=>r.estoque,r=>r.estoque);
+  for(const p of PASSOS){const c=p.c[0];if(c?.tipo!=='listas')continue;
+    const R=L.filter(r=>valor(r,c));if(!R.length)continue;
+    const mot={},vezes={};let n=0;
+    for(const r of R){const o=listasDe(r,c),v=new Set();
+      for(const [e,k] of NIVEL)for(const x of separa(o[k])){n++;mot[`${e} ${k}`]=(mot[`${e} ${k}`]||0)+1;v.add(x)}
+      const visto=new Set();for(const x of v){const q=x.toLowerCase();if(!visto.has(q)){visto.add(q);(vezes[q]??={x,n:0}).n++}}}
+    const rep=Object.values(vezes).filter(v=>v.n>1).sort((a,b)=>b.n-a.n).slice(0,5).map(v=>`${v.x} (${v.n} noites)`);
+    A.push({e:p.e,t:p.t,n,s:`${pl(n,'item','itens')} em ${noites(R.length)}`,m:[...Object.entries(mot).map(([k,v])=>`${k}: ${v}`),...(rep.length?['🔁 Repetiu: '+rep.join(', ')]:[])],l:R.map(r=>[r.data,valor(r,c)])});
+  }
+  simples('📷','Quebra ou desperdício sem foto',r=>Object.keys(r.semFoto||{}).length,r=>PASSOS.filter(p=>r.semFoto[p.k]).map(p=>`${p.b||p.t}: ${r[p.k]}`).join('\n')+`\nResponsável: ${r.responsavel}`);
   simples('⛔','Problemas',r=>r.problema,r=>r.problema);
   simples('⚠️','Atenção',r=>r.atencao,r=>r.atencao);
   /* horário antes do meio-dia é madrugada da mesma noite */
@@ -360,8 +395,8 @@ const comSenha=(linha,fn)=>{
 };
 const item=r=>{
   const caixa=el('details',{className:'card'},el('summary',{},br(r.data),el('span',{textContent:`${r.responsavel||'Sem nome'}, movimento ${String(r.fluxo||'não informado').toLowerCase()}`})));
-  const corr=el('button',{type:'button',textContent:'Corrigir'}),abre=()=>{const {id,nada,fotos,corrigidoEm,...c}=r;salvo=null;
-    S={step:0,id,edit:true,r:JSON.parse(JSON.stringify(c)),nada:{...nada},fotos:Object.fromEntries(Object.entries(fotos||{}).map(([k,v])=>[k,[...v]]))};guarda();aba('form');desenha();scrollTo(0,0)};
+  const corr=el('button',{type:'button',textContent:'Corrigir'}),abre=()=>{const {id,nada,fotos,semFoto,corrigidoEm,...c}=r;salvo=null;
+    S={step:0,id,edit:true,r:JSON.parse(JSON.stringify(c)),nada:{...nada},semFoto:{...semFoto},fotos:Object.fromEntries(Object.entries(fotos||{}).map(([k,v])=>[k,[...v]]))};guarda();aba('form');desenha();scrollTo(0,0)};
   corr.onclick=()=>comSenha(linha,()=>{if(vazio())abre();else{doisToques(corr,'Tem um rascunho aberto. Toque para trocar',abre);corr.click()}});
   const apaga=el('button',{type:'button',textContent:'Apagar',style:'color:var(--bad)'});
   doisToques(apaga,'Toque de novo para apagar',()=>comSenha(linha,async()=>{apaga.disabled=true;
