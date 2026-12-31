@@ -394,7 +394,7 @@ const buscar=async()=>{
     if(!L.length){diz('Nenhum fechamento salvo nesse período.',1);if(falta.length)out.append(el('p',{className:'msg',textContent:'Noites sem fechamento: '+falta.map(dia).join('; ')}));return}
     const R=resumoPeriodo(L,de,ate,falta,{L:ant&&ant.filter(nome),de:ade,ate:aate});
     const pn=el('div',{'aria-live':'polite'}),Q=quadro(L,n?[]:falta,de,ate,rs=>pn.replaceChildren(...rs.map(item)));
-    out.replaceChildren(Q,pn,listaTodos(L,r=>{Q.querySelector(`[data-d="${r.data}"]`).click();pn.scrollIntoView({behavior:'smooth'})}),R);
+    out.replaceChildren(Q,pn,listaTodos(L,r=>{Q.querySelector(`[data-d="${r.data}"]`)?.click();const c=document.getElementById('fec-'+r.id)||pn;c.scrollIntoView({behavior:'smooth'})}),R);
     {const b=Q.querySelector(`[data-d="${L[0].data}"]`);b?.click()}
   }catch(e){if(eu===vez)diz('Não deu para buscar: '+(e?.message||'tente de novo')+'.')}
 };
@@ -525,7 +525,7 @@ const movimento=f=>el('span',{className:'mv'},barras(f),FLUXO.includes(f)?`Movim
 /* quanto foi produzido na noite: é informação, não muda a cor */
 const producao=r=>{const n=k=>String(r[k]||'').split(/\n|;/).filter(x=>x.trim()).length,a=n('prod_ok'),b=n('prod_iniciada');return [a&&['g',a===1?'1 produção feita':`${a} produções feitas`],b&&['i',b===1?'1 produção iniciada':`${b} produções iniciadas`]].filter(Boolean)};
 const quadro=(L,falta,de,ate,ve)=>{
-  const D=[],hoje=expediente();for(let d=de<INICIO?INICIO:de;d<=ate;d=soma(d,1))D.push(d);
+  const hoje=expediente(),fim=ate>hoje?hoje:ate,S0=new Set(L.map(r=>r.data));for(let d=de<INICIO?INICIO:de;d<=fim;d=soma(d,1))S0.add(d);const D=[...S0].sort();
   const R=contaResumo(L),g=el('div',{className:'noites'},...D.map(d=>{
     const rs=L.filter(x=>x.data===d),r=rs[0],n=r?nivel(r):falta.includes(d)?'x':'h',[a,m,x]=d.split('-').map(Number);
     return el('button',{type:'button',className:'n-'+n,'data-d':d,'aria-pressed':'false',ariaLabel:`${dia(d)}: ${n==='h'?(d===hoje?'ainda aberta':'sem registro'):FORMA[n][0]}${r?.hora?', fechou às '+r.hora:''}${r?.fluxo?', movimento '+r.fluxo.toLowerCase():''}`,disabled:!r,onclick(){for(const b of g.children)b.setAttribute('aria-pressed',b===this);ve(rs)}},
@@ -551,9 +551,9 @@ const item=r=>{
   const apaga=el('button',{type:'button',textContent:'Apagar',style:'color:var(--bad)'});
   doisToques(apaga,'Toque de novo para apagar',()=>comSenha(linha,async()=>{apaga.disabled=true;
     try{await api('apagar',{p_id:r.id,p_senha:senha});buscar()}
-    catch{apaga.disabled=false;apaga.textContent='Não apagou, tente de novo'}}));
+    catch(e){apaga.disabled=false;apaga.textContent='Não apagou: '+(e?.message||'tente de novo');if(/senha/.test(e?.message||''))senha=''}}));
   const linha=el('div',{className:'row',style:'margin-top:18px'},copiar(r),corr,apaga);
-  caixa.append(resumo(r,true),linha);
+  caixa.id='fec-'+r.id;caixa.append(resumo(r,true),linha);
   return caixa;
 };
 $('busca').onclick=buscar;limpo();
