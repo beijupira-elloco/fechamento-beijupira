@@ -145,7 +145,7 @@ const PASSOS = [
  {n:'8', t:'Estoque crítico', e:1, c:[{k:'estoque',l:'Estoque crítico',tipo:'listas',p:['Água tônica','Gin nacional','Hortelã']}]},
  {n:'9', t:'Limpeza / organização', e:1, k:'limpeza', c:[{k:'fora_padrao',l:'Algo fora do padrão?',tipo:'opts',o:['Sim','Não']},{k:'limpeza_obs',l:'Observação (opcional)',p:'Câmara fria precisa de limpeza'}], foto:'Foto (opcional)', fotoLivre:true, fotoSe:s=>s.fora_padrao==='Sim',
   v:s=>s.fora_padrao?'':'Selecione "Sim" ou "Não" para continuar'},
- {n:'10', t:'Observações operacionais', b:'Observações', e:1, c:[{k:'atencao',l:'Atenção',p:'Torneira de chopp pingando'},{k:'problema',l:'Problema',p:'Máquina de gelo com ruído estranho'},{k:'sugestao',l:'Sugestão',p:'Comprar mais baldes de gelo pro fds'}]},
+ {n:'10', t:'Observações operacionais', b:'Observações', e:1, c:[{k:'atencao',l:'⚠️ Atenção',p:'Torneira de chopp pingando'},{k:'problema',l:'⛔ Problema',p:'Máquina de gelo com ruído estranho'},{k:'sugestao',l:'💡 Sugestão',p:'Comprar mais baldes de gelo pro fds'}]},
  {n:'11', t:'Fechamento', e:1, nada:'Nada adicional para fotografar hoje', k:'final', soFoto:true, c:[{k:'hora',l:'Bar fechado às',tipo:'time'}], foto:'Foto final do bar fechado (comprovante)'},
  {n:'12', t:'Revisão e envio', rev:true, c:[]}
 ];
@@ -347,7 +347,7 @@ const resumo=(r,so)=>{
     ...PASSOS.filter(p=>p.e).flatMap(p=>p.nada&&!p.soFoto?[par(p.b||p.t,r.nada?.[p.k]?p.nada:r[p.k],p.k)]
       :p.c.map((c,i)=>par(p.c.length>1||c.tipo==='time'?(c.k==='limpeza_obs'?'Observação limpeza':c.k==='fora_padrao'?'Limpeza fora do padrão':c.l):c.tipo==='lista'?c.l:p.t,c.tipo==='listas'&&valor(r,c)?valor(r,c):r[c.k],i?'':p.k))))};
 const PASSOEMO={'Movimento':'🌊','Quebras':'💥','Desperdício — produtos':'🍹','Desperdício — insumos':'🍋','Produção OK':'✅','Produção iniciada':'⏳','Produção baixa':'📉','Estoque crítico':'🚨','Limpeza / organização':'🧽','Observações operacionais':'📝','Fechamento':'🌙'};
-const zap=r=>`📋 *FECHAMENTO DO BAR — BEIJUPIRÁ*\n📅 ${br(r.data)}\n👤 ${r.responsavel}\n`+linhas(r).map(({p,t})=>`\n${PASSOEMO[p.t]||''} *${p.t}*\n${zapNivel(t).replace(/^Atenção: /m,'⚠️ Atenção: ').replace(/^Problema: /m,'⛔ Problema: ').replace(/^Sugestão: /m,'💡 Sugestão: ').replace(/^Sem foto$/m,'📷 Sem foto')}`).join('\n');
+const zap=r=>`📋 *FECHAMENTO DO BAR — BEIJUPIRÁ*\n📅 ${br(r.data)}\n👤 ${r.responsavel}\n`+linhas(r).map(({p,t})=>`\n${PASSOEMO[p.t]||''} *${p.t}*\n${zapNivel(t).replace(/^Sem foto$/m,'📷 Sem foto')}`).join('\n');
 const copiarTexto=(pega,nome)=>el('button',{type:'button',textContent:nome,async onclick(){
   const t=pega();
   try{await navigator.clipboard.writeText(t);this.textContent='Copiado'}
@@ -431,7 +431,7 @@ const contaResumo=L=>{
     const peso=x=>c.livre?1:Math.max(1,parseInt(x.q)||1);
     for(const x of I)mot[x.m||'Sem motivo']=(mot[x.m||'Sem motivo']||0)+peso(x);
     const n=I.reduce((a,x)=>a+peso(x),0);
-    A.push({z:'y',t:p.b||p.t,n,s:`${c.livre?pl(n,'registro','registros'):pl(n,'item','itens')} em ${noites(R.length)}`,
+    A.push({z:p.k==='quebras'?'r':'y',t:p.b||p.t,n,s:`${c.livre?pl(n,'registro','registros'):pl(n,'item','itens')} em ${noites(R.length)}`,
       m:Object.entries(mot).sort((a,b)=>b[1]-a[1]).map(([k,v])=>({i:c.mot.find(m=>m[1]===k)?.[0],t:`${k}: ${v}`})),l:I.map(x=>[x.d,textoItens([x])])});
   }
   const simples=(z,t,f,g)=>{const R=L.filter(f);if(R.length)A.push({z,t,n:R.length,s:'em '+noites(R.length),m:[],l:R.map(r=>[r.data,g(r)])})};
@@ -517,8 +517,8 @@ const itensNivel=(r,k)=>PASSOS.flatMap(p=>p.c[0]?.tipo==='listas'?separa(listasD
 const marcas=r=>{
   const M=[],soma=k=>{const c=PASSOS.find(p=>p.k===k).c[0];return itensDe(r,c).reduce((a,x)=>a+(c.livre?1:Math.max(1,parseInt(x.q)||1)),0)},pl=(n,a,b)=>`${n} ${n===1?a:b}`;
   const ac=itensNivel(r,'Acabou').length,bx=itensNivel(r,'Baixo').length+itensNivel(r,'Abaixo do padrão').length,q=soma('quebras'),d=soma('desp_produtos')+soma('desp_insumos');
-  if(r.problema)M.push(['r','Problema']);if(ac)M.push(['r',pl(ac,'item acabou','itens acabaram')]);if(r.fora_padrao==='Sim')M.push(['r','Limpeza']);
-  if(q)M.push(['y',pl(q,'quebra','quebras')]);if(d)M.push(['y',pl(d,'desperdício','desperdícios')]);if(bx)M.push(['y',pl(bx,'item baixo','itens baixos')]);if(r.atencao)M.push(['y','Atenção']);if(Object.keys(r.semFoto||{}).length)M.push(['y','Sem foto']);
+  if(r.problema)M.push(['r','Problema']);if(ac)M.push(['r',pl(ac,'item acabou','itens acabaram')]);if(q)M.push(['r',pl(q,'quebra','quebras')]);if(r.fora_padrao==='Sim')M.push(['r','Limpeza']);
+  if(d)M.push(['y',pl(d,'desperdício','desperdícios')]);if(bx)M.push(['y',pl(bx,'item baixo','itens baixos')]);if(r.atencao)M.push(['y','Atenção']);if(Object.keys(r.semFoto||{}).length)M.push(['y','Sem foto']);
   return M;
 };
 const nivel=r=>marcas(r)[0]?.[0]||'g';
